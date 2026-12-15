@@ -30,6 +30,7 @@ const InternshipRegistrationForm = () => {
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -64,9 +65,9 @@ const InternshipRegistrationForm = () => {
 
     if (!formData.name.trim()) newErrors.name = "Full name is required";
     if (!formData.email.trim()) newErrors.email = "Email is required";
-    if (!/\S+@\S+\.\S+/.test(formData.email)) newErrors.email = "Please enter a valid email";
+    else if (!/\S+@\S+\.\S+/.test(formData.email)) newErrors.email = "Please enter a valid email";
     if (!formData.mobile.trim()) newErrors.mobile = "Mobile number is required";
-    if (!/^\d{10}$/.test(formData.mobile.replace(/\D/g, ""))) newErrors.mobile = "Please enter a valid 10-digit mobile number";
+    else if (!/^\d{10}$/.test(formData.mobile.replace(/\D/g, ""))) newErrors.mobile = "Please enter a valid 10-digit mobile number";
     if (!formData.dateOfBirth) newErrors.dateOfBirth = "Date of birth is required";
     if (!formData.gender) newErrors.gender = "Please select your gender";
     if (!formData.type) newErrors.type = "Please select type";
@@ -92,12 +93,14 @@ const InternshipRegistrationForm = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (loading) return;
 
     if (!validateForm()) {
       return;
     }
 
     setLoading(true);
+    setSubmitError("");
     try {
       await studentsAPI.create(formData);
       console.log("Form submitted:", formData);
@@ -131,6 +134,7 @@ const InternshipRegistrationForm = () => {
       setTimeout(() => setSuccess(false), 3000);
     } catch (error) {
       console.error("Error submitting form:", error);
+      setSubmitError("We couldn't submit your registration right now. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -173,7 +177,7 @@ const InternshipRegistrationForm = () => {
         </div>
 
         {success && (
-          <div className="success-alert">
+          <div className="success-alert" role="status">
             <span className="success-icon">✓</span>
             <div>
               <strong>Registration Successful!</strong>
@@ -182,7 +186,13 @@ const InternshipRegistrationForm = () => {
           </div>
         )}
 
-        <form>
+        {submitError && (
+          <div className="error-alert" role="alert">
+            {submitError}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} noValidate>
           {/* Section 1: Personal Information */}
           <div className="form-section">
             <h3 className="section-title">Personal Information</h3>
@@ -198,8 +208,10 @@ const InternshipRegistrationForm = () => {
                   onChange={handleChange}
                   placeholder="Enter your full name"
                   className={`form-input ${errors.name ? "error" : ""}`}
+                  aria-invalid={Boolean(errors.name)}
+                  aria-describedby={errors.name ? "name-error" : undefined}
                 />
-                {errors.name && <span className="error-text">{errors.name}</span>}
+                {errors.name && (<span id="name-error" className="error-text" role="alert">{errors.name}</span>)}
               </div>
 
               <div className="form-group">
@@ -212,8 +224,10 @@ const InternshipRegistrationForm = () => {
                   onChange={handleChange}
                   placeholder="your.email@example.com"
                   className={`form-input ${errors.email ? "error" : ""}`}
+                  aria-invalid={Boolean(errors.email)}
+                  aria-describedby={errors.email ? "email-error" : undefined}
                 />
-                {errors.email && <span className="error-text">{errors.email}</span>}
+                {errors.email && (<span id="email-error" className="error-text" role="alert">{errors.email}</span>)}
               </div>
 
               <div className="form-group">
@@ -227,8 +241,10 @@ const InternshipRegistrationForm = () => {
                   placeholder="10-digit mobile number"
                   maxLength="10"
                   className={`form-input ${errors.mobile ? "error" : ""}`}
+                  aria-invalid={Boolean(errors.mobile)}
+                  aria-describedby={errors.mobile ? "mobile-error" : undefined}
                 />
-                {errors.mobile && <span className="error-text">{errors.mobile}</span>}
+                {errors.mobile && (<span id="mobile-error" className="error-text" role="alert">{errors.mobile}</span>)}
               </div>
 
               <div className="form-group">
@@ -240,8 +256,10 @@ const InternshipRegistrationForm = () => {
                   value={formData.dateOfBirth}
                   onChange={handleChange}
                   className={`form-input ${errors.dateOfBirth ? "error" : ""}`}
+                  aria-invalid={Boolean(errors.dateOfBirth)}
+                  aria-describedby={errors.dateOfBirth ? "dateOfBirth-error" : undefined}
                 />
-                {errors.dateOfBirth && <span className="error-text">{errors.dateOfBirth}</span>}
+                {errors.dateOfBirth && (<span id="dateOfBirth-error" className="error-text" role="alert">{errors.dateOfBirth}</span>)}
               </div>
 
               <div className="form-group">
@@ -252,13 +270,15 @@ const InternshipRegistrationForm = () => {
                   value={formData.gender}
                   onChange={handleChange}
                   className={`form-input ${errors.gender ? "error" : ""}`}
+                  aria-invalid={Boolean(errors.gender)}
+                  aria-describedby={errors.gender ? "gender-error" : undefined}
                 >
                   <option value="">Select Gender</option>
                   <option value="Male">Male</option>
                   <option value="Female">Female</option>
                   <option value="Other">Other</option>
                 </select>
-                {errors.gender && <span className="error-text">{errors.gender}</span>}
+                {errors.gender && (<span id="gender-error" className="error-text" role="alert">{errors.gender}</span>)}
               </div>
 
               <div className="form-group">
@@ -269,12 +289,14 @@ const InternshipRegistrationForm = () => {
                   value={formData.type}
                   onChange={handleChange}
                   className={`form-input ${errors.type ? "error" : ""}`}
+                  aria-invalid={Boolean(errors.type)}
+                  aria-describedby={errors.type ? "type-error" : undefined}
                 >
                   <option value="">Select Type</option>
                   <option value="Part Time - 1 Hours">Part Time - 1 Hours </option>
                   <option value="Regular - 2/3 Hours">Regular - 2/3 Hours </option>
                 </select>
-                {errors.type && <span className="error-text">{errors.type}</span>}
+                {errors.type && (<span id="type-error" className="error-text" role="alert">{errors.type}</span>)}
               </div>  
             </div>
           </div>
@@ -294,8 +316,10 @@ const InternshipRegistrationForm = () => {
                   onChange={handleChange}
                   placeholder="Enter your city"
                   className={`form-input ${errors.city ? "error" : ""}`}
+                  aria-invalid={Boolean(errors.city)}
+                  aria-describedby={errors.city ? "city-error" : undefined}
                 />
-                {errors.city && <span className="error-text">{errors.city}</span>}
+                {errors.city && (<span id="city-error" className="error-text" role="alert">{errors.city}</span>)}
               </div>
 
               <div className="form-group">
@@ -308,8 +332,10 @@ const InternshipRegistrationForm = () => {
                   onChange={handleChange}
                   placeholder="Enter your state"
                   className={`form-input ${errors.state ? "error" : ""}`}
+                  aria-invalid={Boolean(errors.state)}
+                  aria-describedby={errors.state ? "state-error" : undefined}
                 />
-                {errors.state && <span className="error-text">{errors.state}</span>}
+                {errors.state && (<span id="state-error" className="error-text" role="alert">{errors.state}</span>)}
               </div>
             </div>
           </div>
@@ -329,8 +355,10 @@ const InternshipRegistrationForm = () => {
                   onChange={handleChange}
                   placeholder="Enter your college name"
                   className={`form-input ${errors.collegeName ? "error" : ""}`}
+                  aria-invalid={Boolean(errors.collegeName)}
+                  aria-describedby={errors.collegeName ? "collegeName-error" : undefined}
                 />
-                {errors.collegeName && <span className="error-text">{errors.collegeName}</span>}
+                {errors.collegeName && (<span id="collegeName-error" className="error-text" role="alert">{errors.collegeName}</span>)}
               </div>
 
               <div className="form-group">
@@ -341,6 +369,8 @@ const InternshipRegistrationForm = () => {
                   value={formData.course}
                   onChange={handleChange}
                   className={`form-input ${errors.course ? "error" : ""}`}
+                  aria-invalid={Boolean(errors.course)}
+                  aria-describedby={errors.course ? "course-error" : undefined}
                 >
                   <option value="">Select Course</option>
                   <option value="btech">B.Tech</option>
@@ -351,7 +381,7 @@ const InternshipRegistrationForm = () => {
                   <option value="msc">M.Sc</option>
                   <option value="diploma">DIPLOMA</option>
                 </select>
-                {errors.course && <span className="error-text">{errors.course}</span>}
+                {errors.course && (<span id="course-error" className="error-text" role="alert">{errors.course}</span>)}
               </div>
 
               <div className="form-group">
@@ -362,6 +392,8 @@ const InternshipRegistrationForm = () => {
                   value={formData.branch}
                   onChange={handleChange}
                   className={`form-input ${errors.branch ? "error" : ""}`}
+                  aria-invalid={Boolean(errors.branch)}
+                  aria-describedby={errors.branch ? "branch-error" : undefined}
                 >
                   <option value="">Select Branch</option>
                   <option value="cse">Computer Science Engineering</option>
@@ -371,7 +403,7 @@ const InternshipRegistrationForm = () => {
                   <option value="ee">Electrical Engineering</option>
                   <option value="it">Information Technology</option>
                 </select>
-                {errors.branch && <span className="error-text">{errors.branch}</span>}
+                {errors.branch && (<span id="branch-error" className="error-text" role="alert">{errors.branch}</span>)}
               </div>
 
               <div className="form-group">
@@ -382,13 +414,15 @@ const InternshipRegistrationForm = () => {
                   value={formData.currentSemester}
                   onChange={handleChange}
                   className={`form-input ${errors.currentSemester ? "error" : ""}`}
+                  aria-invalid={Boolean(errors.currentSemester)}
+                  aria-describedby={errors.currentSemester ? "currentSemester-error" : undefined}
                 >
                   <option value="">Select Semester</option>
                   {[1, 2, 3, 4, 5, 6, 7, 8].map(sem => (
                     <option key={sem} value={sem}>Semester {sem}</option>
                   ))}
                 </select>
-                {errors.currentSemester && <span className="error-text">{errors.currentSemester}</span>}
+                {errors.currentSemester && (<span id="currentSemester-error" className="error-text" role="alert">{errors.currentSemester}</span>)}
               </div>
 
               <div className="form-group">
@@ -401,8 +435,10 @@ const InternshipRegistrationForm = () => {
                   onChange={handleChange}
                   placeholder="e.g., 2024"
                   className={`form-input ${errors.passingYear ? "error" : ""}`}
+                  aria-invalid={Boolean(errors.passingYear)}
+                  aria-describedby={errors.passingYear ? "passingYear-error" : undefined}
                 />
-                {errors.passingYear && <span className="error-text">{errors.passingYear}</span>}
+                {errors.passingYear && (<span id="passingYear-error" className="error-text" role="alert">{errors.passingYear}</span>)}
               </div>
 
               <div className="form-group">
@@ -418,8 +454,10 @@ const InternshipRegistrationForm = () => {
                   min="0"
                   max="10"
                   className={`form-input ${errors.cgpa ? "error" : ""}`}
+                  aria-invalid={Boolean(errors.cgpa)}
+                  aria-describedby={errors.cgpa ? "cgpa-error" : undefined}
                 />
-                {errors.cgpa && <span className="error-text">{errors.cgpa}</span>}
+                {errors.cgpa && (<span id="cgpa-error" className="error-text" role="alert">{errors.cgpa}</span>)}
               </div>
             </div>
           </div>
@@ -437,6 +475,8 @@ const InternshipRegistrationForm = () => {
                   value={formData.internshipType}
                   onChange={handleChange}
                   className={`form-input ${errors.internshipType ? "error" : ""}`}
+                  aria-invalid={Boolean(errors.internshipType)}
+                  aria-describedby={errors.internshipType ? "internshipType-error" : undefined}
                 >
                   <option value="">Internship Course</option>
                   <option value="mern-stack">Mern Stack </option>
@@ -448,7 +488,7 @@ const InternshipRegistrationForm = () => {
                   <option value="data-science">Data Science</option>
                   <option value="mobile-development">Mobile Development</option>
                 </select>
-                {errors.internshipType && <span className="error-text">{errors.internshipType}</span>}
+                {errors.internshipType && (<span id="internshipType-error" className="error-text" role="alert">{errors.internshipType}</span>)}
               </div>
 
               <div className="form-group">
@@ -459,13 +499,15 @@ const InternshipRegistrationForm = () => {
                   value={formData.internshipDuration}
                   onChange={handleChange}
                   className={`form-input ${errors.internshipDuration ? "error" : ""}`}
+                  aria-invalid={Boolean(errors.internshipDuration)}
+                  aria-describedby={errors.internshipDuration ? "internshipDuration-error" : undefined}
                 >
                   <option value="">Select Duration</option>
                   <option value="1 month">1 Month</option>
                   <option value="3 months">3 Months</option>
                   <option value="6 months">6 Months</option>
                 </select>
-                {errors.internshipDuration && <span className="error-text">{errors.internshipDuration}</span>}
+                {errors.internshipDuration && (<span id="internshipDuration-error" className="error-text" role="alert">{errors.internshipDuration}</span>)}
               </div>
 
               <div className="form-group">
@@ -477,8 +519,10 @@ const InternshipRegistrationForm = () => {
                   value={formData.preferredStartDate}
                   onChange={handleChange}
                   className={`form-input ${errors.preferredStartDate ? "error" : ""}`}
+                  aria-invalid={Boolean(errors.preferredStartDate)}
+                  aria-describedby={errors.preferredStartDate ? "preferredStartDate-error" : undefined}
                 />
-                {errors.preferredStartDate && <span className="error-text">{errors.preferredStartDate}</span>}
+                {errors.preferredStartDate && (<span id="preferredStartDate-error" className="error-text" role="alert">{errors.preferredStartDate}</span>)}
               </div>
 
               <div className="form-group">
@@ -489,13 +533,15 @@ const InternshipRegistrationForm = () => {
                   value={formData.mode}
                   onChange={handleChange}
                   className={`form-input ${errors.mode ? "error" : ""}`}
+                  aria-invalid={Boolean(errors.mode)}
+                  aria-describedby={errors.mode ? "mode-error" : undefined}
                 >
                   <option value="">Select Mode</option>
                   <option value="Online">Online</option>
                   <option value="Offline">Offline</option>
                   <option value="Hybrid">Hybrid</option>
                 </select>
-                {errors.mode && <span className="error-text">{errors.mode}</span>}
+                {errors.mode && (<span id="mode-error" className="error-text" role="alert">{errors.mode}</span>)}
               </div>
 
             
@@ -505,16 +551,17 @@ const InternshipRegistrationForm = () => {
           {/* Form Actions */}
           <div className="form-actions">
             <button
-              type="button"
-              onClick={handleSubmit}
+              type="submit"
               className="btn-submit"
               disabled={loading}
+              aria-busy={loading}
             >
-              {loading ? "Submitting..." : "Student Registeration"}
+              {loading ? "Submitting..." : "Student Registration"}
             </button>
             <button
               type="button"
               onClick={handleReset}
+              disabled={loading}
               className="btn-reset"
             >
               Clear Form

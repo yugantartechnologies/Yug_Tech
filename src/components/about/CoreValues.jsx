@@ -1,49 +1,46 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { RenderIcon } from "./IconHelper";
+import { SectionHeader, Tilt3DCard } from "../ui";
 
 export default function CoreValues({ values }) {
   if (!values || !values.length) return null;
 
   return (
-    <section className="py-24 px-6 bg-slate-50/80 border-b border-slate-200/80">
+    <section className="py-16 sm:py-24 px-4 sm:px-6 bg-[#F7FAFB] border-b border-[#CDE2E7]">
       <div className="max-w-7xl mx-auto">
-        
-        <div className="text-center mb-16 space-y-3">
-          <span className="text-sky-600 font-mono text-xs font-semibold tracking-wider uppercase bg-sky-100/80 px-3.5 py-1.5 rounded-md border border-sky-200 inline-block">
-            OUR CORE VALUES
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-            The Principles That Drive Our Work
-          </h2>
-          <p className="text-slate-600 max-w-xl mx-auto text-sm sm:text-base">
-            These foundational standards guide how we engineer software solutions and mentor learners.
-          </p>
-        </div>
+        <SectionHeader
+          className="mb-12 sm:mb-16"
+          eyebrow="OUR CORE VALUES"
+          title="The Principles That Drive Our Work"
+          description="These foundational standards guide how we engineer software solutions and mentor learners."
+        />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
           {values.map((val, index) => (
             <motion.div
               key={val.id || index}
-              className="group relative bg-white border border-slate-200/90 p-8 rounded-3xl shadow-sm hover:shadow-xl hover:shadow-sky-500/10 hover:border-sky-300 hover:-translate-y-1.5 transition-all duration-300 space-y-4"
               initial={{ opacity: 0, y: 15 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.4, delay: index * 0.07 }}
+              viewport={{ once: true, amount: "some" }}
+              transition={{ duration: 0.4, delay: index * 0.06 }}
             >
-              <div className="w-12 h-12 rounded-2xl bg-sky-50 border border-sky-100 text-sky-600 flex items-center justify-center group-hover:scale-110 group-hover:bg-sky-500 group-hover:text-white transition-all duration-300">
-                <RenderIcon name={val.icon} className="w-6 h-6" />
-              </div>
-              <h3 className="font-bold text-xl text-slate-900 group-hover:text-sky-600 transition-colors">
-                {val.title}
-              </h3>
-              <p className="text-slate-600 text-sm leading-relaxed font-normal">
-                {val.description}
-              </p>
+              <Tilt3DCard maxTilt={6}>
+                <div className="group h-full bg-white border border-[#CDE2E7] hover:border-[#AFEAE4] p-6 sm:p-8 rounded-[8px] hover:shadow-[0_14px_34px_rgba(14,41,50,0.09)] transition-shadow duration-200 space-y-4 preserve-3d">
+                  <div className="w-12 h-12 rounded-[8px] bg-[#E0F1F4] border border-[#CDE2E7] text-[#024430] flex items-center justify-center group-hover:bg-[#024430] group-hover:text-[#FFE7BB] transition-colors duration-200 pop-3d-sm">
+                    <RenderIcon name={val.icon} className="w-6 h-6" />
+                  </div>
+                  <h3 className="font-display font-bold text-xl text-[#024430]">
+                    {val.title}
+                  </h3>
+                  <p className="text-[#4E6770] text-sm leading-relaxed">
+                    {val.description}
+                  </p>
+                </div>
+              </Tilt3DCard>
             </motion.div>
           ))}
         </div>
-
       </div>
     </section>
   );

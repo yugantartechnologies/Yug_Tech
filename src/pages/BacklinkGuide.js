@@ -1,8 +1,8 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
-import PageHeader from '../components/PageHeader';
+import { FileText, BarChart3, Video, Lightbulb } from 'lucide-react';
 import Footer from '../components/Footer';
 import Navbar from '../components/Navbar';
+import { Button, PageHero, SectionHeader } from '../components/ui';
 
 export default function BacklinkGuide() {
     const backlinkStrategies = [
@@ -92,158 +92,192 @@ export default function BacklinkGuide() {
         "digital marketing Ahmedabad"
     ];
 
+    const contentIdeas = [
+        {
+            title: "Technical Articles",
+            description: "Write in-depth tutorials on MERN stack, Python, AI/ML, and trending technologies",
+            Icon: FileText,
+        },
+        {
+            title: "Industry Reports",
+            description: "Create reports on Ahmedabad's tech ecosystem and IT industry trends",
+            Icon: BarChart3,
+        },
+        {
+            title: "Video Content",
+            description: "Produce YouTube videos on coding tutorials and career guidance",
+            Icon: Video,
+        },
+    ];
+
+    const actionPlan = [
+        {
+            title: "Week 1: Foundation",
+            description: "Set up Google My Business, claim listings, optimize social profiles",
+        },
+        {
+            title: "Week 2: Content Creation",
+            description: "Publish 3-5 blog posts and share on relevant communities",
+        },
+        {
+            title: "Week 3: Outreach",
+            description: "Contact local blogs, forums, and industry directories for backlinks",
+        },
+        {
+            title: "Week 4: Monitoring & Scaling",
+            description: "Track backlinks, analyze performance, and scale successful strategies",
+        },
+    ];
+
     return (
-        <div className="min-h-screen flex flex-col bg-slate-50">
+        <div className="min-h-screen flex flex-col bg-brand-surface text-brand-text">
             <Navbar />
-            <PageHeader
+            <PageHero
+                subtitle="SEO Guide"
                 title="Backlink Generation Guide"
-                subtitle="Complete strategy for building high-quality backlinks for YugAntar Technologies"
-                backgroundImage="https://images.unsplash.com/photo-1559526324-4b87b5e36e44?w=1200&h=400&fit=crop"
+                description="Complete strategy for building high-quality backlinks for YugAntar Technologies"
+                bgImage="https://images.unsplash.com/photo-1559526324-4b87b5e36e44?w=1200&h=400&fit=crop"
             />
 
-            <main className="flex-grow py-16">
-                <div className="max-w-7xl mx-auto px-6">
+            <main className="flex-grow py-14 sm:py-20">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16 sm:space-y-24">
                     {/* Introduction */}
-                    <div className="text-center mb-12">
-                        <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">
-                            Backlink Building Strategy for Ahmedabad IT Company
-                        </h2>
-                        <p className="text-lg text-slate-600 max-w-3xl mx-auto leading-relaxed">
-                            This comprehensive guide outlines proven strategies to build high-quality backlinks
-                            for YugAntar Technologies, focusing on local Ahmedabad market and technical expertise.
-                        </p>
-                    </div>
+                    <SectionHeader
+                        eyebrow="Overview"
+                        title="Backlink Building Strategy for Ahmedabad IT Company"
+                        description="This comprehensive guide outlines proven strategies to build high-quality backlinks for YugAntar Technologies, focusing on local Ahmedabad market and technical expertise."
+                    />
 
-                    {/* Local Keywords Section */}
-                    <div className="bg-gradient-to-r from-orange-100 to-orange-50 border border-slate-200 rounded-2xl p-8 mb-12 shadow-md">
-                        <h3 className="text-2xl font-bold text-slate-900 mb-6">Target Local Keywords</h3>
-                        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
-                            {localKeywords.map((keyword, index) => (
-                                <div key={index} className="site-card rounded-lg p-4 border border-slate-200 hover:border-orange-500/20 transition duration-300">
-                                    <span className="text-orange-500 font-semibold text-sm">{keyword}</span>
+                    {/* Local Keywords */}
+                    <section>
+                        <SectionHeader
+                            eyebrow="Keywords"
+                            title="Target Local Keywords"
+                            size="sm"
+                            className="mb-8"
+                        />
+                        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                            {localKeywords.map((keyword) => (
+                                <div
+                                    key={keyword}
+                                    className="bg-white border border-brand-border rounded-xl px-4 py-3 text-center hover:border-brand-blue/50 hover:shadow-brand transition duration-300"
+                                >
+                                    <span className="text-brand-blue font-semibold text-sm">{keyword}</span>
                                 </div>
                             ))}
                         </div>
-                    </div>
+                    </section>
 
                     {/* Backlink Strategies */}
-                    <div className="grid md:grid-cols-2 gap-8 mb-12">
-                        {backlinkStrategies.map((strategy, index) => (
-                            <div key={index} className="site-card rounded-xl p-6 flex flex-col justify-between">
-                                <div>
-                                    <h3 className="text-xl font-bold text-slate-900 mb-4">{strategy.title}</h3>
-                                    <div className="mb-6">
-                                        <h4 className="font-semibold text-slate-600 mb-3 text-sm">Platforms:</h4>
-                                        <ul className="space-y-2">
-                                            {strategy.platforms.map((platform, idx) => (
-                                                <li key={idx} className="text-slate-600 text-sm flex items-center">
-                                                    <span className="w-1.5 h-1.5 bg-emerald-400/80 rounded-lg mr-3"></span>
+                    <section>
+                        <SectionHeader
+                            eyebrow="Strategies"
+                            title="Backlink Strategies"
+                            description="Six proven channels for earning quality links and local authority."
+                            className="mb-10"
+                        />
+                        <div className="grid md:grid-cols-2 gap-6 sm:gap-8">
+                            {backlinkStrategies.map((strategy) => (
+                                <div
+                                    key={strategy.title}
+                                    className="bg-white border border-brand-border rounded-2xl p-6 sm:p-7 flex flex-col justify-between shadow-sm hover:shadow-brand hover:border-brand-blue/40 transition duration-300"
+                                >
+                                    <div>
+                                        <h3 className="font-display text-xl font-bold text-brand-navy mb-4">
+                                            {strategy.title}
+                                        </h3>
+                                        <h4 className="font-semibold text-brand-muted mb-3 text-xs uppercase tracking-wider">
+                                            Platforms
+                                        </h4>
+                                        <ul className="space-y-2 mb-6">
+                                            {strategy.platforms.map((platform) => (
+                                                <li key={platform} className="text-brand-text text-sm flex items-center">
+                                                    <span className="w-1.5 h-1.5 bg-brand-orange rounded-full mr-3 flex-shrink-0" />
                                                     {platform}
                                                 </li>
                                             ))}
                                         </ul>
                                     </div>
+                                    <div className="bg-primary-50 border border-primary-100 rounded-xl p-4 mt-auto">
+                                        <h4 className="font-semibold text-brand-blue mb-1.5 flex items-center gap-2 text-sm">
+                                            <Lightbulb className="w-4 h-4" aria-hidden="true" />
+                                            Pro Tip
+                                        </h4>
+                                        <p className="text-brand-text text-xs sm:text-sm leading-relaxed">{strategy.tips}</p>
+                                    </div>
                                 </div>
-                                <div className="site-card rounded-lg p-4 mt-auto">
-                                    <h4 className="font-semibold text-orange-500 mb-2 flex items-center gap-2 text-sm">
-                                        <span>💡</span> Pro Tip:
-                                    </h4>
-                                    <p className="text-slate-600 text-xs leading-relaxed">{strategy.tips}</p>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
+                            ))}
+                        </div>
+                    </section>
 
                     {/* Content Creation Strategy */}
-                    <div className="site-card rounded-xl p-8 mb-12">
-                        <h3 className="text-2xl font-bold text-slate-900 mb-6 text-center">Content Creation for Backlinks</h3>
-                        <div className="grid md:grid-cols-3 gap-8">
-                            <div className="text-center p-6 rounded-2xl bg-white/40 border border-slate-200/50">
-                                <div className="w-14 h-14 bg-emerald-500/10 border border-emerald-500/20 rounded-xl flex items-center justify-center mx-auto mb-4 text-orange-500">
-                                    <span className="text-2xl">📝</span>
+                    <section>
+                        <SectionHeader
+                            eyebrow="Content"
+                            title="Content Creation for Backlinks"
+                            className="mb-10"
+                        />
+                        <div className="grid md:grid-cols-3 gap-6 sm:gap-8">
+                            {contentIdeas.map(({ title, description, Icon }) => (
+                                <div
+                                    key={title}
+                                    className="text-center p-6 sm:p-8 rounded-2xl bg-white border border-brand-border shadow-sm"
+                                >
+                                    <div className="w-14 h-14 bg-primary-50 border border-primary-100 rounded-xl flex items-center justify-center mx-auto mb-4 text-brand-blue">
+                                        <Icon className="w-6 h-6" aria-hidden="true" />
+                                    </div>
+                                    <h4 className="font-display font-bold text-brand-navy mb-2">{title}</h4>
+                                    <p className="text-brand-muted text-sm leading-relaxed">{description}</p>
                                 </div>
-                                <h4 className="font-bold text-slate-900 mb-2">Technical Articles</h4>
-                                <p className="text-slate-600 text-sm leading-relaxed">
-                                    Write in-depth tutorials on MERN stack, Python, AI/ML, and trending technologies
-                                </p>
-                            </div>
-                            <div className="text-center p-6 rounded-2xl bg-white/40 border border-slate-200/50">
-                                <div className="w-14 h-14 bg-orange-100/40 border border-orange-200/30 rounded-xl flex items-center justify-center mx-auto mb-4 text-orange-500">
-                                    <span className="text-2xl">📊</span>
-                                </div>
-                                <h4 className="font-bold text-slate-900 mb-2">Industry Reports</h4>
-                                <p className="text-slate-600 text-sm leading-relaxed">
-                                    Create reports on Ahmedabad's tech ecosystem and IT industry trends
-                                </p>
-                            </div>
-                            <div className="text-center p-6 rounded-2xl bg-white/40 border border-slate-200/50">
-                                <div className="w-14 h-14 bg-purple-500/10 border border-purple-500/20 rounded-xl flex items-center justify-center mx-auto mb-4 text-purple-400">
-                                    <span className="text-2xl">🎥</span>
-                                </div>
-                                <h4 className="font-bold text-slate-900 mb-2">Video Content</h4>
-                                <p className="text-slate-600 text-sm leading-relaxed">
-                                    Produce YouTube videos on coding tutorials and career guidance
-                                </p>
-                            </div>
+                            ))}
                         </div>
-                    </div>
+                    </section>
 
                     {/* Action Plan */}
-                    <div className="bg-gradient-to-r from-orange-100 to-orange-50 border border-slate-200 rounded-2xl p-8 mb-12 shadow-md">
-                        <h3 className="text-2xl font-bold text-slate-900 mb-6">30-Day Action Plan</h3>
-                        <div className="space-y-6">
-                            <div className="flex items-start gap-4">
-                                <div className="w-8 h-8 bg-emerald-500 text-slate-900 rounded-lg flex items-center justify-center font-bold text-sm flex-shrink-0 mt-0.5">1</div>
-                                <div>
-                                    <h4 className="font-bold text-slate-900 text-lg">Week 1: Foundation</h4>
-                                    <p className="text-slate-600 text-sm mt-1">Set up Google My Business, claim listings, optimize social profiles</p>
+                    <section>
+                        <SectionHeader
+                            eyebrow="Roadmap"
+                            title="30-Day Action Plan"
+                            className="mb-10"
+                        />
+                        <div className="max-w-3xl mx-auto bg-white border border-brand-border rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
+                            {actionPlan.map((step, index) => (
+                                <div key={step.title} className="flex items-start gap-4">
+                                    <div className="w-9 h-9 bg-brand-orange text-white rounded-lg flex items-center justify-center font-bold text-sm flex-shrink-0 mt-0.5">
+                                        {index + 1}
+                                    </div>
+                                    <div>
+                                        <h4 className="font-display font-bold text-brand-navy text-lg">{step.title}</h4>
+                                        <p className="text-brand-muted text-sm mt-1">{step.description}</p>
+                                    </div>
                                 </div>
-                            </div>
-                            <div className="flex items-start gap-4">
-                                <div className="w-8 h-8 bg-orange-500 text-white rounded-lg flex items-center justify-center font-bold text-sm flex-shrink-0 mt-0.5">2</div>
-                                <div>
-                                    <h4 className="font-bold text-slate-900 text-lg">Week 2: Content Creation</h4>
-                                    <p className="text-slate-600 text-sm mt-1">Publish 3-5 blog posts and share on relevant communities</p>
-                                </div>
-                            </div>
-                            <div className="flex items-start gap-4">
-                                <div className="w-8 h-8 bg-purple-500 text-slate-900 rounded-lg flex items-center justify-center font-bold text-sm flex-shrink-0 mt-0.5">3</div>
-                                <div>
-                                    <h4 className="font-bold text-slate-900 text-lg">Week 3: Outreach</h4>
-                                    <p className="text-slate-600 text-sm mt-1">Contact local blogs, forums, and industry directories for backlinks</p>
-                                </div>
-                            </div>
-                            <div className="flex items-start gap-4">
-                                <div className="w-8 h-8 bg-orange-500 text-slate-900 rounded-lg flex items-center justify-center font-bold text-sm flex-shrink-0 mt-0.5">4</div>
-                                <div>
-                                    <h4 className="font-bold text-slate-900 text-lg">Week 4: Monitoring & Scaling</h4>
-                                    <p className="text-slate-600 text-sm mt-1">Track backlinks, analyze performance, and scale successful strategies</p>
-                                </div>
-                            </div>
+                            ))}
                         </div>
-                    </div>
+                    </section>
 
                     {/* Call to Action */}
-                    <div className="text-center max-w-2xl mx-auto mt-16">
-                        <h3 className="text-2xl font-bold text-slate-900 mb-4">Ready to Build Backlinks?</h3>
-                        <p className="text-slate-600 mb-8 leading-relaxed">
-                            Start implementing these strategies today to improve your search rankings and online visibility.
-                        </p>
-                        <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                            <Link
-                                to="/blog"
-                                className="px-8 py-3 bg-orange-500 hover:bg-orange-600 text-white font-semibold rounded-lg transition-colors shadow-md"
-                            >
-                                Read Our Blog Posts
-                            </Link>
-                            <Link
-                                to="/contact"
-                                className="px-8 py-3 border border-slate-700 text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-semibold rounded-lg transition-colors"
-                            >
-                                Get Backlink Consultation
-                            </Link>
+                    <section className="relative overflow-hidden bg-[#024430] rounded-[12px] px-6 py-12 sm:p-14 text-center">
+                        <div className="relative z-10 max-w-2xl mx-auto space-y-5">
+                            <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#FFE7BB]">
+                                Ready to Build Backlinks?
+                            </h3>
+                            <p className="text-slate-300 leading-relaxed">
+                                Start implementing these strategies today to improve your search rankings and online visibility.
+                            </p>
+                            <div className="flex flex-col sm:flex-row gap-4 justify-center pt-2">
+                                <Button to="/blog" size="lg">
+                                    Read Our Blog Posts
+                                </Button>
+                                <Button
+                                    to="/contact"
+                                    size="lg"
+                                    variant="secondary"
+                                >
+                                    Get Backlink Consultation
+                                </Button>
+                            </div>
                         </div>
-                    </div>
+                    </section>
                 </div>
             </main>
 
@@ -251,3 +285,4 @@ export default function BacklinkGuide() {
         </div>
     );
 }
+

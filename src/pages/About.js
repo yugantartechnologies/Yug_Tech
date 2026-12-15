@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import aboutContent from "../data/aboutContent";
@@ -22,20 +22,8 @@ import AboutCTA from "../components/about/AboutCTA";
 export default function About() {
   const [isConsultationOpen, setIsConsultationOpen] = useState(false);
 
-  useEffect(() => {
-    document.title = "About Yugantar Technologies | IT Solutions & Training Institute";
-
-    const metaDescription = document.querySelector('meta[name="description"]');
-    if (metaDescription) {
-      metaDescription.setAttribute(
-        "content",
-        "Learn about Yugantar Technologies & Training Institute, an Ahmedabad-based technology company providing IT solutions, digital growth services, practical training and internship opportunities."
-      );
-    }
-  }, []);
-
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans">
+    <div className="min-h-screen bg-brand-surface text-brand-text flex flex-col font-sans">
       <Navbar />
 
       <main className="flex-grow">

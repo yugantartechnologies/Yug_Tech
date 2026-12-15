@@ -1,18 +1,17 @@
 /**
  * Central Content Configuration for About Page
- * Yugantar Technologies & Training Institute
- * 
+ * Yugantar Technologies
+ *
  * All content rendered on the About page is managed from this single file.
- * You can edit headings, descriptions, stats, services, team members,
- * mission/vision, timeline, contact info, and image paths below.
  */
 
 const aboutContent = {
   // 1. Hero Section
   hero: {
     eyebrow: "ABOUT YUGANTAR TECHNOLOGIES",
-    title: "Empowering People. Building Businesses. Creating Digital Futures.",
-    description: "Yugantar Technologies & Training Institute helps businesses build stronger digital experiences and helps aspiring professionals develop practical, industry-ready technology skills.",
+    title: "Social Media Agency, Custom Software & Digital Growth.",
+    description:
+      "Yugantar Technologies is a social media marketing agency and software solutions company in Ahmedabad helping businesses scale with Instagram & Meta campaigns, SEO, custom websites, CRM & ERP systems—while mentoring aspiring tech talent on live projects.",
     primaryButton: "Explore Our Services",
     primaryLink: "/services",
     secondaryButton: "Talk to Our Team",
@@ -26,7 +25,7 @@ const aboutContent = {
     eyebrow: "WHO WE ARE",
     title: "Technology That Helps People and Businesses Move Forward.",
     paragraphs: [
-      "Yugantar Technologies & Training Institute operates from Sanskrit Galleria, Near Hanuman Temple, Rangoli Ice Cream, Gurukul Road, Memnagar, Ahmedabad, with a mission to bridge the gap between academic tech learning and real-world industrial software execution.",
+      "Yugantar Technologies operates from A-604, Sanskrit Galleria, Near Rangoli Ice Cream, Gurukul Road, Memnagar, Ahmedabad, serving clients as a full-service social media marketing agency, SEO partner, and custom CRM/ERP software engineering studio.",
       "We combine full-suite IT development services—including web development, custom software, SEO, and digital marketing—with practical, hands-on training and internship programs designed to build technical confidence."
     ],
     image: "https://images.pexels.com/photos/3183150/pexels-photo-3183150.jpeg?auto=compress&cs=tinysrgb&w=1200",
@@ -43,8 +42,8 @@ const aboutContent = {
     },
     {
       id: "digital-growth",
-      title: "Digital Growth",
-      description: "Data-driven SEO strategies, Google Business Profile optimization, and social media campaigns to drive active inquiries.",
+      title: "Social Media Agency & Digital Growth",
+      description: "Strategic social media management, Instagram Reels, Meta Ads, data-driven SEO, and Google Business Profile growth for brands.",
       icon: "TrendingUp"
     },
     {
@@ -81,7 +80,7 @@ const aboutContent = {
       sublabel: "Delivered for Clients"
     },
     {
-      number: "5000+",
+      number: "2000+",
       label: "Students / Learners",
       sublabel: "Trained & Mentored"
     },
@@ -91,9 +90,9 @@ const aboutContent = {
       sublabel: "Web, Mobile & ERP"
     },
     {
-      number: "4.9★",
-      label: "Google Rating",
-      sublabel: "Memnagar, Ahmedabad"
+      number: "10+",
+      label: "Service Verticals",
+      sublabel: "SEO, Web, CRM & ERP"
     }
   ],
 
@@ -112,7 +111,7 @@ const aboutContent = {
     {
       year: "Growth",
       title: "Technology & Training Excellence",
-      description: "Launched structured internship programs and specialized tech tracks, empowering thousands of students and scaling client businesses."
+      description: "Launched structured internship programs and specialized tech tracks, mentoring thousands of students and scaling client businesses."
     }
   ],
 
@@ -290,11 +289,11 @@ const aboutContent = {
   // 14. Office / Location
   contact: {
     title: "Visit Yugantar Technologies",
-    subtitle: "Visit our office for enterprise software consultations, client meetings, practical IT training classes, and career guidance in Memnagar, Ahmedabad.",
-    address: "A-604, Sanskrit Galleria, Near Hanuman Temple, Rangoli Ice Cream, Gurukul Road, Memnagar, Ahmedabad - 380052",
+    subtitle: "Visit our Memnagar headquarters on Gurukul Road for digital marketing strategy meetings, CRM/ERP software consultations, and technology collaborations in Ahmedabad.",
+    address: "A-604, Sanskrit Galleria, Near Rangoli Ice Cream, Gurukul Road, Memnagar, Ahmedabad, Gujarat 380052, India",
     phone: "+91 9054372690 / +91 7859982605",
     email: "info@yugantartechnologies.com",
-    mapsUrl: "https://maps.google.com/?q=Sanskrit+Galleria+Gurukul+Road+Memnagar+Ahmedabad+380052",
+    mapsUrl: "https://maps.google.com/?q=Sanskrit+Galleria+Near+Rangoli+Ice+Cream+Gurukul+Road+Memnagar+Ahmedabad+380052",
     image: "https://images.pexels.com/photos/3184325/pexels-photo-3184325.jpeg?auto=compress&cs=tinysrgb&w=1200",
     imageAlt: "Yugantar Technologies Consultation Office"
   },

@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import ServiceBookingModal from "../components/ServiceBookingModal";
 import ServiceDetailModal from "../components/ServiceDetailModal";
 import FreeConsultationModal from "../components/FreeConsultationModal";
+import { Button, SectionHeader, Tilt3DCard, ArchitecturalGridPattern, EditorialCornerGraphic } from "../components/ui";
 import { useScrollAnimation } from "../hooks/useScrollAnimation";
 import FAQSection from "../components/FAQSection";
 import useFaqByCategory from "../hooks/useFaqByCategory";
@@ -20,7 +20,6 @@ import {
   Smartphone,
   Gamepad2,
   MapPin,
-  Code2,
   Check,
   ArrowRight,
   ShieldCheck,
@@ -34,45 +33,41 @@ const serviceShowcases = [
     title: "Full-Stack Web & E-Commerce Development",
     shortLabel: "Web Dev",
     category: "Custom Web Solutions",
-    badgeColor: "bg-sky-500/20 text-sky-300 border-sky-400/30",
-    description: "High-converting corporate portals, SaaS platforms, and lightning-fast storefronts.",
-    image: "/it_services_clean_showcase.jpg",
-    backupImage: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=1200&auto=format&fit=crop",
+    description: "Custom corporate portals, SaaS platforms, and fast, responsive storefronts.",
+    image: "/images/services/web_1.jpg",
+    backupImage: "/it_services_clean_showcase.jpg",
     tech: "Next.js 15 • React 19 • Tailwind",
-    highlightPill: "⚡ 99/100 PageSpeed"
+    highlightPill: "Core Web Vitals Ready"
   },
   {
     title: "iOS & Android Mobile Applications",
     shortLabel: "Mobile Apps",
     category: "Mobile App Engineering",
-    badgeColor: "bg-purple-500/20 text-purple-300 border-purple-400/30",
-    description: "Fluid cross-platform mobile apps built with React Native & Flutter with offline sync.",
-    image: "https://images.unsplash.com/photo-1551650975-87deedd944c3?q=80&w=1200&auto=format&fit=crop",
+    description: "Responsive cross-platform mobile apps built with React Native & Flutter with offline sync.",
+    image: "/images/services/web_4.jpg",
     backupImage: "/it_services_hero.jpg",
     tech: "Flutter • React Native • Firebase",
-    highlightPill: "📱 60 FPS Native UI"
+    highlightPill: "Native Performance"
   },
   {
-    title: "Google Rank #1 SEO & Search Dominance",
+    title: "Technical SEO & Local Search Growth",
     shortLabel: "SEO Growth",
     category: "Search Engine Optimization",
-    badgeColor: "bg-orange-500/20 text-orange-300 border-orange-400/30",
-    description: "Data-driven organic search audits, local Google Maps pack, and high-DA backlink strategies.",
-    image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=1200&auto=format&fit=crop",
+    description: "Structured organic search audits, local Google Maps optimization, and authority building.",
+    image: "/images/services/seo_1.jpg",
     backupImage: "/it_services_illustration.jpg",
     tech: "Technical SEO • GSC • Analytics",
-    highlightPill: "📈 +340% Inquiries"
+    highlightPill: "Technical & Local SEO"
   },
   {
     title: "Enterprise Custom CRM & ERP Systems",
     shortLabel: "Enterprise ERP",
     category: "Business Software & Cloud",
-    badgeColor: "bg-emerald-500/20 text-emerald-300 border-emerald-400/30",
     description: "Tailored business management software, automated pipelines, and scalable cloud APIs.",
-    image: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=1200&auto=format&fit=crop",
-    backupImage: "/workspace.png",
+    image: "/workspace.png",
+    backupImage: "/images/services/web_3.jpg",
     tech: "Node.js • Python • PostgreSQL",
-    highlightPill: "🔒 Enterprise Security"
+    highlightPill: "Role-Based Security"
   }
 ];
 
@@ -100,38 +95,15 @@ function ServicesHeroMockup() {
 
   return (
     <div className="w-full max-w-xl relative group text-left font-sans select-none">
-      {/* Subtle Glow Backlight */}
-      <div className="absolute -inset-2 bg-gradient-to-tr from-sky-500/20 via-blue-600/15 to-orange-500/20 rounded-3xl blur-2xl opacity-50 group-hover:opacity-75 transition duration-700 pointer-events-none" />
-
-      {/* Main Browser Glass Frame */}
-      <div className="relative bg-slate-950 border border-slate-800 rounded-3xl overflow-hidden shadow-2xl transition-all duration-500">
-        
-        {/* Top Control Header Bar */}
-        <div className="flex items-center justify-between border-b border-slate-800 px-4 py-3 bg-slate-900/95 backdrop-blur-md">
-          <div className="flex items-center gap-2">
-            <span className="w-3 h-3 rounded-full bg-rose-500/90" />
-            <span className="w-3 h-3 rounded-full bg-amber-500/90" />
-            <span className="w-3 h-3 rounded-full bg-emerald-500/90" />
-          </div>
-          <div className="flex items-center gap-2 bg-slate-950 border border-slate-800 px-3 py-1 rounded-lg text-xs font-mono text-slate-300">
-            <span className="text-sky-400 text-[10px]">🔒</span>
-            <span>yugantartechnologies.com/services</span>
-          </div>
-          <div className="flex items-center gap-1 opacity-60">
-            <span className="w-2 h-2 rounded-full bg-slate-600" />
-            <span className="w-2 h-2 rounded-full bg-slate-600" />
-          </div>
-        </div>
-
-        {/* Real Visual Showcase Image Viewport - Clean Image, Zero Text Overlays */}
-        <div className="relative h-72 sm:h-80 md:h-[350px] w-full overflow-hidden bg-slate-900">
+      <div className="relative bg-white border border-[#CDE2E7] rounded-[12px] overflow-hidden shadow-[0_0_30px_rgba(14,41,50,0.08)]">
+        <div className="relative h-72 sm:h-80 md:h-[340px] w-full overflow-hidden bg-[#F7FAFB]">
           <AnimatePresence mode="wait">
             <motion.div
               key={activeTab}
-              initial={{ opacity: 0, scale: 1.02 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.98 }}
-              transition={{ duration: 0.45, ease: "easeInOut" }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.35 }}
               className="absolute inset-0 w-full h-full"
             >
               <img
@@ -141,49 +113,51 @@ function ServicesHeroMockup() {
                     e.target.src = current.backupImage;
                   }
                 }}
-                alt="IT Service Showcase"
+                alt={current.title}
                 className="w-full h-full object-cover object-center"
+                width={1280}
+                height={720}
+                loading={activeTab === 0 ? "eager" : "lazy"}
+                decoding="async"
               />
             </motion.div>
           </AnimatePresence>
 
-          {/* Left / Right Nav Arrows */}
           <button
             type="button"
             onClick={handlePrev}
             aria-label="Previous Service Image"
-            className="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-slate-950/70 hover:bg-slate-900 border border-white/10 text-white flex items-center justify-center transition-all opacity-70 group-hover:opacity-100 hover:scale-110 shadow-lg backdrop-blur-sm z-20"
+            className="absolute left-3 top-1/2 -translate-y-1/2 min-w-[40px] min-h-[40px] rounded-full bg-white/90 hover:bg-[#024430] text-[#024430] hover:text-[#FFE7BB] border border-[#CDE2E7] flex items-center justify-center transition-colors shadow-sm z-20"
           >
-            <ChevronLeft size={16} />
+            <ChevronLeft size={18} />
           </button>
           <button
             type="button"
             onClick={handleNext}
             aria-label="Next Service Image"
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-slate-950/70 hover:bg-slate-900 border border-white/10 text-white flex items-center justify-center transition-all opacity-70 group-hover:opacity-100 hover:scale-110 shadow-lg backdrop-blur-sm z-20"
+            className="absolute right-3 top-1/2 -translate-y-1/2 min-w-[40px] min-h-[40px] rounded-full bg-white/90 hover:bg-[#024430] text-[#024430] hover:text-[#FFE7BB] border border-[#CDE2E7] flex items-center justify-center transition-colors shadow-sm z-20"
           >
-            <ChevronRight size={16} />
+            <ChevronRight size={18} />
           </button>
         </div>
 
-        {/* Bottom Interactive Service Tab Switcher */}
-        <div className="grid grid-cols-4 gap-1 p-2 bg-slate-900/90 border-t border-slate-800">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-2 bg-[#F7FAFB] border-t border-[#CDE2E7]">
           {serviceShowcases.map((s, idx) => (
             <button
               key={idx}
               type="button"
               onClick={() => setActiveTab(idx)}
-              className={`py-1.5 px-1 sm:px-2 rounded-lg text-[10.5px] sm:text-xs font-semibold transition-all duration-200 text-center truncate ${
+              className={`min-h-[40px] py-2 px-2 rounded-[4px] text-[11px] sm:text-xs font-bold transition-colors text-center truncate cursor-pointer ${
                 idx === activeTab
-                  ? "bg-sky-600 text-white shadow-xs font-bold"
-                  : "text-slate-400 hover:text-slate-200 hover:bg-slate-800"
+                  ? "bg-[#024430] text-[#FFE7BB]"
+                  : "text-[#4E6770] hover:text-[#024430] hover:bg-[#E0F1F4]"
               }`}
+              aria-pressed={idx === activeTab}
             >
               {s.shortLabel}
             </button>
           ))}
         </div>
-
       </div>
     </div>
   );
@@ -197,14 +171,7 @@ export default function Services() {
   const faqItems = useFaqByCategory(FAQ_CATEGORIES.SERVICE);
 
   useEffect(() => {
-    document.title = "IT Services Ahmedabad | Web, SEO, CRM & Mobile App Solutions - YugAntar Technologies";
-    const metaDescription = document.querySelector('meta[name="description"]');
-    if (metaDescription) {
-      metaDescription.setAttribute(
-        'content',
-        'Top IT services in Ahmedabad - Web Development, SEO, Social Media Marketing, Custom CRM Systems, E-Commerce, Mobile Apps & Software Solutions.'
-      );
-    }
+    window.scrollTo(0, 0);
   }, []);
 
   const handleBookService = (service) => setBookingModal({ isOpen: true, service });
@@ -243,8 +210,8 @@ export default function Services() {
       detailPath: "/seo-services-ahmedabad"
     },
     {
-      title: "Social Media Marketing (SMM)",
-      description: "Strategic social media marketing, content creation, and paid advertising to expand brand authority.",
+      title: "Social Media Marketing Agency (SMM)",
+      description: "Full-service social media marketing agency for Instagram Reels, Meta Ads, LinkedIn growth, and lead generation.",
       icon: <Megaphone className="w-7 h-7" />,
       popular: true,
       features: [
@@ -281,7 +248,8 @@ export default function Services() {
         "Sales Analytics & Custom Dashboards",
         "Client Communication History",
         "Team Access Control & Security"
-      ]
+      ],
+      detailPath: "/crm-development-ahmedabad"
     },
     {
       title: "E-Commerce Development",
@@ -294,7 +262,8 @@ export default function Services() {
         "Order & Inventory Automation",
         "SEO-Optimized Product Pages",
         "Mobile-Friendly Shopping Cart"
-      ]
+      ],
+      detailPath: "/ecommerce-development-ahmedabad"
     },
     {
       title: "Mobile App Development",
@@ -307,7 +276,8 @@ export default function Services() {
         "Push Notifications & API Backend",
         "Play Store & App Store Deployment",
         "Regular Updates & Maintenance"
-      ]
+      ],
+      detailPath: "/mobile-app-development-ahmedabad"
     },
     {
       title: "Game Development",
@@ -335,212 +305,173 @@ export default function Services() {
         "Local Call & Lead Tracking"
       ],
       detailPath: "/google-business-profile-management-ahmedabad"
-    },
-    {
-      title: "Custom Software & API Integration",
-      description: "Scalable REST/GraphQL API integration and custom software engineering for seamless enterprise operations.",
-      icon: <Code2 className="w-7 h-7" />,
-      popular: false,
-      features: [
-        "RESTful & GraphQL API Engineering",
-        "Third-Party Service Integration",
-        "Database Architecture & Cloud Security",
-        "Automated System Workflows",
-        "Technical API Documentation"
-      ]
     }
   ];
 
   return (
-    <div className="bg-slate-50 text-slate-900 min-h-screen font-sans">
+    <div className="bg-brand-surface text-brand-text min-h-screen font-sans">
       <Navbar />
 
       {/* Hero Section */}
-      <section className="relative pt-28 sm:pt-36 pb-14 sm:pb-20 px-4 sm:px-6 overflow-hidden bg-gradient-to-b from-sky-50/70 via-slate-50 to-white border-b border-slate-200/60">
-        <div className="absolute top-10 left-1/4 h-80 w-80 rounded-full bg-sky-300/20 blur-3xl pointer-events-none" />
-        <div className="absolute bottom-5 right-1/4 h-80 w-80 rounded-full bg-blue-300/20 blur-3xl pointer-events-none" />
-
-        <div className="max-w-7xl mx-auto grid lg:grid-cols-12 gap-8 sm:gap-12 items-center relative z-10">
-          
+      <section className="bg-white pt-20 sm:pt-28 pb-6 sm:pb-8 px-4 sm:px-6">
+        <div className="relative overflow-hidden max-w-7xl mx-auto bg-[#E0F1F4] border border-[#CDE2E7] rounded-[18px] sm:rounded-[24px] lg:rounded-[32px] p-5 sm:p-10 lg:p-14 grid lg:grid-cols-12 gap-8 sm:gap-12 items-center">
+          <ArchitecturalGridPattern className="absolute inset-0 text-[#024430]/[0.06]" />
+          <EditorialCornerGraphic className="hidden lg:block absolute top-0 right-0 w-44 h-44 text-[#024430]/20 pointer-events-none" />
           {/* Left Content */}
-          <div className="lg:col-span-7 space-y-6 text-left">
-            <span className="text-sky-700 font-mono text-xs font-semibold tracking-wider uppercase bg-sky-100/80 px-3.5 py-1.5 rounded-md border border-sky-200 inline-flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-sky-600" />
-              PROFESSIONAL IT SOLUTIONS
-            </span>
+          <div className="lg:col-span-7 space-y-5 text-left relative z-10">
+            <div className="inline-flex items-center gap-3">
+              <span className="w-10 h-px bg-[#8EA4AC]" aria-hidden />
+              <span className="text-xs sm:text-sm font-semibold text-[#4E6770]">
+                IT &amp; Digital Solutions
+              </span>
+            </div>
 
-            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-slate-900 tracking-tight leading-[1.1]">
-              Transform Your Business with Our <span className="bg-gradient-to-r from-blue-600 via-sky-500 to-orange-500 bg-clip-text text-transparent">IT & Digital Services</span>
+            <h1 className="text-3xl sm:text-4xl lg:text-[46px] font-display font-bold text-[#024430] tracking-tight leading-[1.14]">
+              Transform your business with reliable IT &amp; digital services
             </h1>
 
-            <p className="text-slate-600 text-sm sm:text-lg max-w-2xl leading-relaxed font-normal">
-              From web development and local SEO to custom CRM automation and mobile applications, Yugantar Technologies engineers high-impact digital solutions for companies in Ahmedabad.
+            <p className="text-[#3D565F] text-sm sm:text-base max-w-2xl leading-relaxed">
+              From web development and local SEO to custom CRM automation and
+              mobile applications, Yugantar Technologies builds high-impact
+              digital solutions for businesses in Ahmedabad.
             </p>
 
-            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 pt-2">
-              <Link
-                to="/contact"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-gradient-to-r from-blue-600 via-sky-500 to-orange-500 text-white px-7 py-3.5 rounded-xl font-bold transition duration-300 shadow-lg shadow-orange-500/20 hover:shadow-xl hover:shadow-orange-500/30 hover:-translate-y-1"
-              >
+            <div className="flex flex-col sm:flex-row gap-3 pt-1">
+              <Button to="/contact" size="lg" className="w-full sm:w-auto">
                 Book Free Consultation
                 <ArrowRight className="w-4 h-4" />
-              </Link>
+              </Button>
 
               <a
                 href="tel:+919054372690"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 border border-slate-300 hover:border-sky-400 bg-white hover:bg-sky-50/50 text-slate-800 px-5 py-3.5 rounded-xl font-semibold transition duration-300 shadow-xs hover:-translate-y-0.5"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 border border-[#024430] bg-white hover:bg-[#024430] text-[#024430] hover:text-[#FFE7BB] px-5 py-3 rounded-[4px] font-bold text-sm transition-colors"
               >
-                <PhoneCall className="w-4 h-4 text-sky-600" />
+                <PhoneCall className="w-4 h-4" />
                 <span>Call: +91 9054372690</span>
-              </a>
-
-              <a
-                href="tel:+917859982605"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 border border-slate-300 hover:border-sky-400 bg-white hover:bg-sky-50/50 text-slate-800 px-5 py-3.5 rounded-xl font-semibold transition duration-300 shadow-xs hover:-translate-y-0.5"
-              >
-                <PhoneCall className="w-4 h-4 text-sky-600" />
-                <span>+91 7859982605</span>
               </a>
             </div>
           </div>
 
           {/* Right Image Frame */}
-          <div className="lg:col-span-5 flex justify-center">
-            <ServicesHeroMockup />
+          <div className="lg:col-span-5 flex justify-center relative z-10">
+            <Tilt3DCard>
+              <ServicesHeroMockup />
+            </Tilt3DCard>
           </div>
-
         </div>
       </section>
 
       {/* Services Grid Section */}
-      <section className="max-w-7xl mx-auto px-6 py-24">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-20">
         
-        <div className="text-center mb-16 space-y-3">
-          <span className="text-sky-700 font-mono text-xs font-semibold tracking-wider uppercase bg-sky-100/80 px-3.5 py-1.5 rounded-md border border-sky-200 inline-block">
-            OUR COMPLETE OFFERINGS
-          </span>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 tracking-tight">
-            Explore Production-Grade IT Services
-          </h2>
-          <p className="text-slate-600 max-w-xl mx-auto text-sm sm:text-base">
-            Comprehensive technology, marketing, and software engineering services designed to scale your business.
-          </p>
-        </div>
+        <SectionHeader
+          eyebrow="Our Complete Offerings"
+          title="Explore Production-Grade IT Services"
+          description="Comprehensive technology, marketing, and software engineering services designed to scale your business."
+          className="mb-16"
+        />
 
         {/* 3-Column Equal Grid */}
-        <div ref={ref} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div ref={ref} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {services.map((service, index) => (
             <div
               key={index}
-              className="group relative bg-white border border-slate-200/90 rounded-[2.25rem] p-8 shadow-md shadow-slate-200/50 hover:shadow-2xl hover:shadow-sky-500/20 hover:border-sky-400/80 hover:-translate-y-3 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] flex flex-col justify-between overflow-hidden cursor-pointer"
               style={{
-                transitionDelay: `${index * 60}ms`,
+                transitionDelay: `${index * 45}ms`,
                 opacity: isVisible ? 1 : 0,
-                transform: isVisible ? "translateY(0)" : "translateY(24px)",
+                transform: isVisible ? "translateY(0)" : "translateY(18px)",
               }}
+              className="transition-all duration-500 ease-out"
             >
-              {/* Top Accent Gradient Line */}
-              <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-sky-500 via-blue-600 to-indigo-600 opacity-90 group-hover:opacity-100 transition-opacity duration-300" />
-              
-              {/* Shimmer Light Reflection Sweep */}
-              <div className="absolute top-0 -left-[120%] w-[180%] h-full bg-gradient-to-r from-transparent via-sky-100/40 to-transparent skew-x-[-25deg] group-hover:left-[120%] transition-all duration-1000 ease-in-out pointer-events-none z-0" />
+              <Tilt3DCard>
+                <div className="group h-full relative overflow-hidden bg-white border border-[#CDE2E7] hover:border-[#024430]/35 rounded-[10px] p-7 shadow-none hover:shadow-[0_14px_30px_rgba(14,41,50,0.08)] flex flex-col justify-between cursor-pointer transition-all duration-200">
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-0 left-0 h-[3px] w-0 group-hover:w-full bg-[#024430] transition-all duration-300 ease-out"
+                  />
+                  <div>
+                    {/* Popular Badge & Icon Header */}
+                    <div className="flex items-center justify-between mb-5">
+                      <div className="w-12 h-12 rounded-[8px] bg-[#E0F1F4] border border-[#CDE2E7] text-[#024430] flex items-center justify-center transition-all duration-200 group-hover:bg-[#024430] group-hover:text-[#FFE7BB] group-hover:scale-105 [&_svg]:w-6 [&_svg]:h-6">
+                        {service.icon}
+                      </div>
 
-              <div className="relative z-10">
-                {/* Popular Badge & Icon Header */}
-                <div className="flex items-center justify-between mb-6">
-                  <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-sky-50 to-blue-50 border border-sky-200/80 text-sky-600 flex items-center justify-center transition-all duration-400 group-hover:scale-110 group-hover:bg-gradient-to-br group-hover:from-sky-500 group-hover:to-blue-600 group-hover:text-white group-hover:shadow-lg group-hover:shadow-sky-500/30">
-                    {service.icon}
+                      {service.popular && (
+                        <span className="px-2.5 py-1 text-[11px] font-bold rounded-[4px] bg-[#AFEAE4] text-[#024430]">
+                          Popular
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Service Title */}
+                    <h3 className="font-display text-xl font-bold text-[#024430] tracking-tight mb-2.5">
+                      {service.title}
+                    </h3>
+
+                    {/* Description */}
+                    <p className="text-[#4E6770] text-sm leading-relaxed mb-5">
+                      {service.description}
+                    </p>
+
+                    {/* Feature Bullet List */}
+                    <ul className="space-y-2.5 mb-7">
+                      {service.features.map((f, i) => (
+                        <li key={i} className="flex items-start gap-2.5 text-[#3D565F] text-xs sm:text-sm font-medium">
+                          <Check className="w-4 h-4 text-[#066A4C] flex-shrink-0 mt-0.5" />
+                          <span>{f}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
 
-                  {service.popular && (
-                    <span className="px-3 py-1 text-xs font-mono font-bold uppercase tracking-wider rounded-full bg-sky-100 text-sky-800 border border-sky-200 shadow-xs">
-                      Popular
-                    </span>
-                  )}
+                  {/* Action Buttons - Rendered Uniformly on ALL Cards */}
+                  <div className="space-y-2.5 pt-4 border-t border-[#ECF1F2] mt-auto">
+                    <Button fullWidth onClick={() => handleBookService(service)}>
+                      Book Service
+                      <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                    </Button>
+
+                    <button
+                      onClick={() => handleOpenDetailModal(service)}
+                      className="w-full inline-flex items-center justify-center gap-2 border border-[#CDE2E7] hover:border-[#024430] bg-[#F7FAFB] hover:bg-[#E0F1F4] text-[#024430] font-semibold py-2.5 px-4 rounded-[4px] transition-colors text-xs text-center cursor-pointer"
+                    >
+                      View Service Details
+                    </button>
+                  </div>
                 </div>
-
-                {/* Service Title */}
-                <h3 className="text-2xl font-extrabold text-slate-900 group-hover:text-sky-600 transition-colors tracking-tight mb-3">
-                  {service.title}
-                </h3>
-
-                {/* Description */}
-                <p className="text-slate-600 text-sm leading-relaxed font-normal mb-6">
-                  {service.description}
-                </p>
-                
-                {/* Feature Bullet List */}
-                <ul className="space-y-3 mb-8">
-                  {service.features.map((f, i) => (
-                    <li key={i} className="flex items-start gap-3 text-slate-700 text-sm font-medium">
-                      <span className="p-1 rounded-full bg-sky-50 text-sky-600 border border-sky-200 group-hover:bg-sky-500 group-hover:text-white group-hover:border-sky-500 transition-colors flex-shrink-0 mt-0.5">
-                        <Check className="w-3.5 h-3.5" />
-                      </span>
-                      <span>{f}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Action Buttons - Rendered Uniformly on ALL Cards */}
-              <div className="relative z-10 space-y-3 pt-5 border-t border-slate-100 mt-auto">
-                <button
-                  onClick={() => handleBookService(service)}
-                  className="w-full inline-flex items-center justify-center gap-2 bg-gradient-to-r from-sky-600 via-blue-600 to-indigo-600 text-white font-bold py-3 px-5 rounded-2xl shadow-md shadow-blue-500/20 hover:shadow-lg hover:shadow-blue-500/35 hover:-translate-y-0.5 transition-all duration-300 text-sm cursor-pointer"
-                >
-                  Book Service
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </button>
-
-                <button
-                  onClick={() => handleOpenDetailModal(service)}
-                  className="w-full inline-flex items-center justify-center gap-2 border border-slate-300 hover:border-sky-400 bg-slate-50 hover:bg-sky-50 text-slate-800 font-bold py-2.5 px-5 rounded-2xl transition-all duration-300 text-xs text-center cursor-pointer"
-                >
-                  View Service Details
-                </button>
-              </div>
-
+              </Tilt3DCard>
             </div>
           ))}
         </div>
       </section>
 
       {/* CTA Banner Section */}
-      <section className="py-16 px-6 max-w-6xl mx-auto w-full">
-        <div className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 rounded-[2.5rem] p-8 sm:p-14 text-center border border-slate-800 shadow-2xl">
-          <div className="absolute top-0 right-0 h-60 w-60 rounded-full bg-sky-500/15 blur-3xl pointer-events-none" />
-          <div className="absolute bottom-0 left-0 h-60 w-60 rounded-full bg-blue-500/15 blur-3xl pointer-events-none" />
+      <section className="py-12 sm:py-16 px-4 sm:px-6 max-w-7xl mx-auto w-full">
+        <div className="relative overflow-hidden bg-[#024430] rounded-[12px] p-6 sm:p-14 text-center border border-[#066A4C]">
 
-          <div className="max-w-2xl mx-auto space-y-6 relative z-10">
-            <h3 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight">
+          <div className="max-w-2xl mx-auto space-y-5 relative z-10">
+            <h3 className="font-display text-2xl sm:text-4xl font-bold text-[#FFE7BB] tracking-tight leading-tight">
               Ready to Accelerate Your Digital Growth?
             </h3>
-            <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-              Partner with Yugantar Technologies for custom web apps, SEO dominance, and automated CRM solutions.
+            <p className="text-slate-200 text-sm sm:text-base leading-relaxed">
+              Partner with Yugantar Technologies for custom web apps, SEO growth, and automated CRM solutions.
             </p>
 
-            <div className="flex flex-col sm:flex-row gap-4 justify-center pt-3">
+            <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
               <button
                 type="button"
                 onClick={() => setFreeConsultationOpen(true)}
-                className="bg-gradient-to-r from-sky-500 via-blue-600 to-indigo-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold px-8 py-3.5 rounded-xl transition duration-300 shadow-lg shadow-sky-500/25 hover:shadow-sky-500/40 hover:-translate-y-0.5 inline-flex items-center justify-center gap-2 cursor-pointer"
+                className="bg-[#FFE7BB] hover:bg-white text-[#024430] font-bold text-sm px-6 py-3.5 rounded-[4px] inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
-                Book Free Consultation
+                <span>Book Free Consultation</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
               <a
                 href="tel:+919054372690"
-                className="border border-slate-700 hover:border-sky-400 bg-slate-900/80 hover:bg-slate-800 text-white font-semibold px-6 py-3.5 rounded-xl transition duration-300 inline-flex items-center justify-center gap-2 text-sm"
+                className="border border-white/25 hover:border-[#FFE7BB] bg-transparent hover:bg-white/10 text-white font-semibold px-5 py-3.5 rounded-[4px] transition-colors inline-flex items-center justify-center gap-2 text-sm"
               >
-                <PhoneCall className="w-4 h-4 text-sky-400" />
+                <PhoneCall className="w-4 h-4 text-[#AFEAE4]" />
                 <span>Call: +91 9054372690</span>
-              </a>
-              <a
-                href="tel:+917859982605"
-                className="border border-slate-700 hover:border-sky-400 bg-slate-900/80 hover:bg-slate-800 text-white font-semibold px-6 py-3.5 rounded-xl transition duration-300 inline-flex items-center justify-center gap-2 text-sm"
-              >
-                <PhoneCall className="w-4 h-4 text-sky-400" />
-                <span>+91 7859982605</span>
               </a>
             </div>
           </div>

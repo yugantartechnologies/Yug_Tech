@@ -30,9 +30,9 @@ export const SERVICE_DETAILS_DATA = {
     detailPath: "/website-development-ahmedabad"
   },
   "SEO Services": {
-    subtitle: "Rank #1 on Google & Drive Free Organic Traffic",
+    subtitle: "Targeted Organic Search Visibility & Local SEO",
     overview:
-      "Dominate local and national search results with technical SEO audits, keyword optimization, high-authority backlink building, and content strategies engineered for Ahmedabad and global markets.",
+      "Build sustainable local and national search visibility with technical SEO audits, on-page structure, authority link acquisition, and search analytics tailored for Ahmedabad and pan-India businesses.",
     deliverables: [
       "Complete On-Page & Technical SEO Audit",
       "Local Ahmedabad Map Pack Ranking Optimization",
@@ -47,7 +47,7 @@ export const SERVICE_DETAILS_DATA = {
     detailPath: "/seo-services-ahmedabad"
   },
   "Social Media Marketing (SMM)": {
-    subtitle: "Build Brand Authority & Engage Millions on Social Media",
+    subtitle: "Strategic Brand Authority & Local Audience Growth",
     overview:
       "Engage your target audience with high-converting Instagram reels, Facebook ads, LinkedIn corporate strategies, and interactive community management that turns followers into loyal customers.",
     deliverables: [
@@ -213,35 +213,40 @@ export default function ServiceDetailModal({ service, isOpen, onClose, onBookNow
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-3 sm:p-5 overflow-y-auto animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-3 sm:p-5 overflow-y-auto animate-fade-in"
       onClick={onClose}
+      role="presentation"
     >
       <div
-        className="relative w-full max-w-3xl bg-white rounded-3xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col my-auto border border-slate-200 text-slate-900 font-sans"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="service-detail-modal-title"
+        className="relative w-full max-w-3xl bg-white rounded-2xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col my-auto border border-[#CDE2E7] text-slate-900 font-sans"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Header */}
-        <div className="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 p-6 sm:p-8 text-white relative shrink-0">
+        <div className="bg-[#024430] p-5 sm:p-8 text-white relative shrink-0 border-b border-[#066A4C]">
           <button
+            type="button"
             onClick={onClose}
-            className="absolute top-4 right-4 text-slate-300 hover:text-white bg-white/10 hover:bg-white/20 w-9 h-9 rounded-full flex items-center justify-center transition cursor-pointer"
-            aria-label="Close"
+            className="absolute top-3 right-3 text-slate-300 hover:text-white bg-white/10 hover:bg-white/20 w-11 h-11 rounded-full flex items-center justify-center transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
+            aria-label="Close service details"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
 
           <div className="flex items-start gap-4 pr-8">
-            <div className="w-14 h-14 rounded-2xl bg-sky-500/20 border border-sky-400/40 text-sky-400 flex items-center justify-center shrink-0">
+            <div className="w-14 h-14 rounded-2xl bg-[#AFEAE4] text-[#024430] flex items-center justify-center shrink-0">
               {service.icon || <ShieldCheck className="w-7 h-7" />}
             </div>
             <div>
-              <span className="text-sky-400 font-mono text-xs font-semibold uppercase tracking-wider bg-sky-950/80 px-3 py-1 rounded-md border border-sky-800/80 inline-block mb-2">
-                PRODUCTION SERVICE DETAILS
+              <span className="text-[#024430] font-bold text-[11px] uppercase tracking-wider bg-[#AFEAE4] px-3 py-1 rounded-[4px] inline-block mb-2">
+                Service Specification
               </span>
-              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white leading-tight">
+              <h2 id="service-detail-modal-title" className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#FFE7BB] leading-tight">
                 {title}
               </h2>
-              <p className="text-slate-300 text-xs sm:text-sm mt-1 font-medium">
+              <p className="text-slate-200 text-xs sm:text-sm mt-1 font-medium">
                 {details.subtitle}
               </p>
             </div>
@@ -253,30 +258,28 @@ export default function ServiceDetailModal({ service, isOpen, onClose, onBookNow
           
           {/* Overview */}
           <div>
-            <h3 className="text-xs font-mono font-bold text-sky-700 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-              <Zap className="w-4 h-4 text-sky-600" />
+            <h3 className="text-xs font-mono font-bold text-[#024430] uppercase tracking-wider mb-2 flex items-center gap-1.5">
+              <Zap className="w-4 h-4 text-[#066A4C]" />
               Service Overview
             </h3>
-            <p className="text-slate-700 text-sm sm:text-base leading-relaxed font-normal bg-slate-50 border border-slate-200/80 p-4 sm:p-5 rounded-2xl">
+            <p className="text-slate-700 text-sm sm:text-base leading-relaxed font-normal bg-[#F7FAFB] border border-[#CDE2E7] p-4 sm:p-5 rounded-2xl">
               {details.overview}
             </p>
           </div>
 
           {/* Key Deliverables & Features */}
           <div>
-            <h3 className="text-xs font-mono font-bold text-sky-700 uppercase tracking-wider mb-3 flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-sky-600" />
+            <h3 className="text-xs font-mono font-bold text-[#024430] uppercase tracking-wider mb-3 flex items-center gap-1.5">
+              <CheckCircle2 className="w-4 h-4 text-[#066A4C]" />
               What You Get (Deliverables)
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {details.deliverables.map((item, index) => (
                 <div
                   key={index}
-                  className="flex items-start gap-3 bg-white border border-slate-200/90 p-3.5 rounded-xl shadow-2xs hover:border-sky-300 transition-colors"
+                  className="flex items-start gap-3 bg-white border border-[#CDE2E7] p-3.5 rounded-xl hover:border-[#024430]/35 transition-colors"
                 >
-                  <span className="w-5 h-5 rounded-full bg-sky-100 text-sky-600 flex items-center justify-center text-xs shrink-0 mt-0.5 font-bold">
-                    ✓
-                  </span>
+                  <CheckCircle2 className="w-4 h-4 text-[#066A4C] shrink-0 mt-0.5" aria-hidden="true" />
                   <span className="text-slate-800 text-xs sm:text-sm font-medium leading-snug">
                     {item}
                   </span>
@@ -287,15 +290,15 @@ export default function ServiceDetailModal({ service, isOpen, onClose, onBookNow
 
           {/* Tech Stack & Tools */}
           <div>
-            <h3 className="text-xs font-mono font-bold text-sky-700 uppercase tracking-wider mb-3 flex items-center gap-1.5">
-              <Layers className="w-4 h-4 text-sky-600" />
-              Technologies & Frameworks Used
+            <h3 className="text-xs font-mono font-bold text-[#024430] uppercase tracking-wider mb-3 flex items-center gap-1.5">
+              <Layers className="w-4 h-4 text-[#066A4C]" />
+              Technologies &amp; Frameworks Used
             </h3>
             <div className="flex flex-wrap gap-2">
               {details.techStack.map((tech, i) => (
                 <span
                   key={i}
-                  className="px-3 py-1.5 bg-sky-50 border border-sky-200 text-sky-800 rounded-xl text-xs font-semibold shadow-2xs"
+                  className="px-3 py-1.5 bg-[#E0F1F4] border border-[#CDE2E7] text-[#024430] rounded-xl text-xs font-semibold"
                 >
                   {tech}
                 </span>
@@ -305,9 +308,9 @@ export default function ServiceDetailModal({ service, isOpen, onClose, onBookNow
 
           {/* Timeline & Target Audience Info Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-            <div className="bg-slate-50 border border-slate-200 p-4 rounded-2xl">
+            <div className="bg-[#F7FAFB] border border-[#CDE2E7] p-4 rounded-2xl">
               <div className="flex items-center gap-2 text-slate-500 text-xs font-mono font-semibold uppercase mb-1">
-                <Clock className="w-4 h-4 text-sky-600" />
+                <Clock className="w-4 h-4 text-[#024430]" />
                 Estimated Delivery
               </div>
               <p className="text-slate-900 font-bold text-sm sm:text-base">
@@ -315,9 +318,9 @@ export default function ServiceDetailModal({ service, isOpen, onClose, onBookNow
               </p>
             </div>
 
-            <div className="bg-slate-50 border border-slate-200 p-4 rounded-2xl">
+            <div className="bg-[#F7FAFB] border border-[#CDE2E7] p-4 rounded-2xl">
               <div className="flex items-center gap-2 text-slate-500 text-xs font-mono font-semibold uppercase mb-1">
-                <ShieldCheck className="w-4 h-4 text-sky-600" />
+                <ShieldCheck className="w-4 h-4 text-[#024430]" />
                 Best Suited For
               </div>
               <p className="text-slate-900 font-bold text-sm sm:text-base">
@@ -329,12 +332,12 @@ export default function ServiceDetailModal({ service, isOpen, onClose, onBookNow
         </div>
 
         {/* Footer Action Buttons */}
-        <div className="bg-slate-50 border-t border-slate-200 p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
+        <div className="bg-[#F7FAFB] border-t border-[#CDE2E7] p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
           
           {details.detailPath ? (
             <a
               href={details.detailPath}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-bold text-sky-600 hover:text-sky-700 bg-white border border-sky-200 hover:border-sky-300 px-5 py-3 rounded-xl transition shadow-2xs"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-bold text-[#024430] hover:bg-[#E0F1F4] bg-white border border-[#CDE2E7] hover:border-[#024430]/35 px-5 py-3 rounded-xl transition"
             >
               Open Dedicated Page
               <ExternalLink className="w-4 h-4" />
@@ -343,27 +346,28 @@ export default function ServiceDetailModal({ service, isOpen, onClose, onBookNow
             <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
               <a
                 href="tel:+919054372690"
-                className="inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-bold text-slate-700 hover:text-slate-900 bg-white border border-slate-300 px-4 py-2.5 rounded-xl transition shadow-2xs"
+                className="inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-bold text-slate-700 hover:text-[#024430] bg-white border border-[#CDE2E7] px-4 py-2.5 rounded-xl transition"
               >
-                <PhoneCall className="w-3.5 h-3.5 text-sky-600" />
+                <PhoneCall className="w-3.5 h-3.5 text-[#024430]" />
                 <span>+91 9054372690</span>
               </a>
               <a
                 href="tel:+917859982605"
-                className="inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-bold text-slate-700 hover:text-slate-900 bg-white border border-slate-300 px-4 py-2.5 rounded-xl transition shadow-2xs"
+                className="inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-bold text-slate-700 hover:text-[#024430] bg-white border border-[#CDE2E7] px-4 py-2.5 rounded-xl transition"
               >
-                <PhoneCall className="w-3.5 h-3.5 text-sky-600" />
+                <PhoneCall className="w-3.5 h-3.5 text-[#024430]" />
                 <span>+91 7859982605</span>
               </a>
             </div>
           )}
 
           <button
+            type="button"
             onClick={() => {
               onClose();
               if (onBookNow) onBookNow(service);
             }}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-gradient-to-r from-sky-600 via-blue-600 to-indigo-600 hover:from-sky-500 hover:to-blue-500 text-white font-bold px-7 py-3 rounded-xl shadow-md shadow-blue-500/25 hover:shadow-lg hover:shadow-blue-500/35 transition text-sm cursor-pointer"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#024430] hover:bg-[#066A4C] text-[#FFE7BB] font-bold px-7 py-3 rounded-xl shadow-md transition text-sm cursor-pointer min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#024430] focus-visible:ring-offset-2"
           >
             Book This Service
             <ArrowRight className="w-4 h-4" />

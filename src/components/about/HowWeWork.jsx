@@ -1,58 +1,49 @@
 import React from "react";
-import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
+import { SectionHeader, StaggerList, StaggerCard, Tilt3DCard } from "../ui";
 
 export default function HowWeWork({ process }) {
   if (!process || !process.length) return null;
 
   return (
-    <section className="py-24 px-6 bg-slate-50/80 border-b border-slate-200/80">
+    <section className="py-16 sm:py-24 px-4 sm:px-6 bg-brand-surface border-b border-brand-border">
       <div className="max-w-7xl mx-auto">
-        
-        <div className="text-center mb-16 space-y-3">
-          <span className="text-sky-600 font-mono text-xs font-semibold tracking-wider uppercase bg-sky-100/80 px-3.5 py-1.5 rounded-md border border-sky-200 inline-block">
-            HOW WE WORK
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-            Our 5-Step Execution & Delivery Model
-          </h2>
-          <p className="text-slate-600 max-w-xl mx-auto text-sm sm:text-base">
-            Structured workflow ensuring transparency, speed, and production quality at every stage.
-          </p>
-        </div>
+        <SectionHeader
+          className="mb-12 sm:mb-16"
+          eyebrow="HOW WE WORK"
+          title="Our 5-Step Execution & Delivery Model"
+          description="Structured workflow ensuring transparency, speed, and production quality at every stage."
+        />
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
+        <StaggerList className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-6">
           {process.map((item, index) => (
-            <motion.div
-              key={index}
-              className="group relative bg-white border border-slate-200/90 p-6 rounded-3xl shadow-sm hover:shadow-xl hover:shadow-sky-500/10 hover:border-sky-300 hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between"
-              initial={{ opacity: 0, y: 15 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.4, delay: index * 0.08 }}
-            >
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-bold font-mono text-sky-700 bg-sky-50 border border-sky-200 px-3 py-1 rounded-lg">
-                    {item.step}
-                  </span>
-                  {index < process.length - 1 && (
-                    <ArrowRight className="hidden lg:block w-4 h-4 text-slate-300 group-hover:text-sky-500 transition-colors" />
-                  )}
-                </div>
-                
-                <h3 className="font-bold text-lg text-slate-900 group-hover:text-sky-600 transition-colors">
-                  {item.title}
-                </h3>
-                
-                <p className="text-slate-600 text-xs sm:text-sm leading-relaxed font-normal">
-                  {item.description}
-                </p>
-              </div>
-            </motion.div>
-          ))}
-        </div>
+            <StaggerCard key={index}>
+              <Tilt3DCard
+                className="group relative bg-white border border-brand-border p-6 rounded-2xl hover:border-brand-navy/35 transition-colors duration-200 flex flex-col justify-between h-full preserve-3d"
+                maxTilt={6}
+              >
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between pop-3d-sm">
+                    <span className="text-xs font-bold text-brand-navy bg-[#AFEAE4] px-3 py-1 rounded-full">
+                      {item.step}
+                    </span>
+                    {index < process.length - 1 && (
+                      <ArrowRight className="hidden lg:block w-4 h-4 text-brand-muted group-hover:text-brand-navy transition-colors" />
+                    )}
+                  </div>
 
+                  <h3 className="font-display font-bold text-lg text-brand-navy">
+                    {item.title}
+                  </h3>
+
+                  <p className="text-brand-muted text-xs sm:text-sm leading-relaxed">
+                    {item.description}
+                  </p>
+                </div>
+              </Tilt3DCard>
+            </StaggerCard>
+          ))}
+        </StaggerList>
       </div>
     </section>
   );

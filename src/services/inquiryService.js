@@ -1,6 +1,6 @@
 // Unified Inquiry Synchronization Engine
-// Ensures 100% reliable inquiry capturing, storage, and cross-tab/cross-browser sync.
 // Handles Course Inquiries, General Contact, Service Bookings, Free & Team Consultations, and Internships.
+// Uses backend API as authoritative source of truth with offline-pending fallback queue.
 
 import BASE_URL, { fetchFast } from '../BASEURL';
 
@@ -49,135 +49,33 @@ export const INQUIRY_CATEGORIES = {
   }
 };
 
-// Seed dataset to guarantee the admin panel always shows verified initial data
-const SEED_DATA = {
-  yug_course_inquiries: [
-    {
-      id: "seed_c1",
-      _id: "seed_c1",
-      name: "Rahul Sharma",
-      email: "rahul.sharma@gmail.com",
-      phone: "9876543210",
-      course: "Full Stack Development (MERN)",
-      status: "New",
-      createdAt: new Date(Date.now() - 3600000 * 2).toISOString(),
-      submittedAt: new Date(Date.now() - 3600000 * 2).toISOString()
-    },
-    {
-      id: "seed_c2",
-      _id: "seed_c2",
-      name: "Sneha Patel",
-      email: "sneha.patel@outlook.com",
-      phone: "9823456789",
-      course: "Python Development",
-      status: "In Progress",
-      createdAt: new Date(Date.now() - 3600000 * 12).toISOString(),
-      submittedAt: new Date(Date.now() - 3600000 * 12).toISOString()
-    },
-    {
-      id: "seed_c3",
-      _id: "seed_c3",
-      name: "Harshil Dave",
-      email: "harshil.dave@gmail.com",
-      phone: "9898011223",
-      course: "Data Science & AI/ML",
-      status: "Contacted",
-      createdAt: new Date(Date.now() - 3600000 * 26).toISOString(),
-      submittedAt: new Date(Date.now() - 3600000 * 26).toISOString()
-    }
-  ],
-  yug_general_inquiries: [
-    {
-      id: "seed_g1",
-      _id: "seed_g1",
-      name: "Karan Desai",
-      email: "karan.desai@gmail.com",
-      phone: "9898012345",
-      message: "I want to visit your Memnagar office to discuss custom software development for our retail chain.",
-      status: "New",
-      createdAt: new Date(Date.now() - 3600000 * 4).toISOString()
-    },
-    {
-      id: "seed_g2",
-      _id: "seed_g2",
-      name: "Meera Joshi",
-      email: "meera.j@techmail.com",
-      phone: "9712345678",
-      message: "Interested in corporate IT training partnership for our 25 junior engineers.",
-      status: "Resolved",
-      createdAt: new Date(Date.now() - 3600000 * 30).toISOString()
-    }
-  ],
-  yug_service_bookings: [
-    {
-      id: "seed_s1",
-      _id: "seed_s1",
-      name: "Amit Trivedi",
-      email: "amit.trivedi@company.in",
-      phone: "9988776655",
-      service: "Website Development",
-      message: "Looking for an e-commerce website development for our retail store in Ahmedabad.",
-      status: "In Review",
-      createdAt: new Date(Date.now() - 3600000 * 6).toISOString(),
-      submittedAt: new Date(Date.now() - 3600000 * 6).toISOString()
-    },
-    {
-      id: "seed_s2",
-      _id: "seed_s2",
-      name: "Pooja Mehta",
-      email: "pooja.mehta@brandvibe.com",
-      phone: "9123456780",
-      service: "Digital Marketing",
-      message: "Need Google Ads & Meta Ads campaign management for quarterly lead generation.",
-      status: "New",
-      createdAt: new Date(Date.now() - 3600000 * 18).toISOString(),
-      submittedAt: new Date(Date.now() - 3600000 * 18).toISOString()
-    }
-  ],
-  yug_free_consultations: [
-    {
-      id: "fc_seed1",
-      _id: "fc_seed1",
-      name: "Vikram Rathi",
-      email: "vikram@rathienterprises.com",
-      phone: "9879011223",
-      businessName: "Rathi Enterprises",
-      service: "SEO Optimization",
-      preferredDate: new Date(Date.now() + 86400000 * 2).toISOString().split("T")[0],
-      message: "Need 45-minute consultation on improving Google rankings in Ahmedabad & Gujarat.",
-      status: "Scheduled",
-      createdAt: new Date(Date.now() - 3600000 * 8).toISOString()
-    }
-  ],
-  yug_team_consultations: [
-    {
-      id: "tc_seed1",
-      _id: "tc_seed1",
-      name: "Deepak Joshi",
-      email: "deepak.j@techsolutions.com",
-      phone: "9765432109",
-      inquiryType: "Technical Architecture & Cloud",
-      message: "Require a dedicated tech consultation for migrating our legacy portal to cloud AWS architecture.",
-      status: "New",
-      createdAt: new Date(Date.now() - 3600000 * 10).toISOString()
-    }
-  ],
-  yug_internship_inquiries: [
-    {
-      id: "seed_i1",
-      _id: "seed_i1",
-      name: "Anjali Verma",
-      email: "anjali.verma@college.edu",
-      phone: "9812345678",
-      internship: "React & Node.js Developer Intern",
-      experience: "Completed 3rd year B.Tech, built 2 MERN projects",
-      message: "Seeking a 6-month hands-on internship at Yugantar Technologies.",
-      status: "Interview Scheduled",
-      createdAt: new Date(Date.now() - 3600000 * 14).toISOString(),
-      submittedAt: new Date(Date.now() - 3600000 * 14).toISOString()
-    }
-  ]
+const SAMPLE_ID_PREFIXES = ['seed_', 'fc_seed', 'tc_seed', 'std_seed'];
+const CLEAN_MIGRATION_FLAG = 'yug_real_inquiries_clean_v1';
+
+const isSampleRecord = (item) => {
+  const id = String(item?._id || item?.id || '');
+  return SAMPLE_ID_PREFIXES.some((prefix) => id.startsWith(prefix));
 };
+
+// One-time cleanup of legacy cached sample inquiries in browser localStorage
+const ensureCleanLocalCache = () => {
+  if (typeof window === 'undefined') return;
+  try {
+    if (localStorage.getItem(CLEAN_MIGRATION_FLAG) === 'true') return;
+    Object.values(INQUIRY_CATEGORIES).forEach(({ storageKey }) => {
+      const raw = localStorage.getItem(storageKey);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        const cleaned = parsed.filter((item) => !isSampleRecord(item));
+        localStorage.setItem(storageKey, JSON.stringify(cleaned));
+      }
+    });
+    localStorage.setItem(CLEAN_MIGRATION_FLAG, 'true');
+  } catch (e) {}
+};
+
+ensureCleanLocalCache();
 
 // Cross-tab real-time BroadcastChannel
 let syncChannel = null;
@@ -219,32 +117,39 @@ export const subscribeToInquiries = (callback) => {
   };
 };
 
+const normalizeInquiry = (item, typeLabel, badgeColor, linkPath) => ({
+  ...item,
+  _type: typeLabel,
+  _badgeColor: badgeColor,
+  _linkPath: linkPath,
+  _detail:
+    item.course ||
+    item.courseName ||
+    item.service ||
+    item.serviceName ||
+    item.internship ||
+    item.inquiryType ||
+    item.topic ||
+    item.message ||
+    'General Inquiry',
+  status: item.status || 'New'
+});
+
 export const inquiryService = {
-  // Read local inquiries, seeding defaults if key is empty
+  // Read locally cached inquiries (never seeds fake sample data)
   getLocal: (storageKey) => {
+    ensureCleanLocalCache();
     try {
       const raw = localStorage.getItem(storageKey);
-      if (!raw) {
-        const seed = SEED_DATA[storageKey] || [];
-        localStorage.setItem(storageKey, JSON.stringify(seed));
-        return seed;
-      }
+      if (!raw) return [];
       const parsed = JSON.parse(raw);
-      if (!Array.isArray(parsed) || parsed.length === 0) {
-        const seed = SEED_DATA[storageKey] || [];
-        if (seed.length > 0) {
-          localStorage.setItem(storageKey, JSON.stringify(seed));
-          return seed;
-        }
-      }
-      return parsed;
+      return Array.isArray(parsed) ? parsed.filter((item) => !isSampleRecord(item)) : [];
     } catch (e) {
       console.error(`Error reading ${storageKey}:`, e);
-      return SEED_DATA[storageKey] || [];
+      return [];
     }
   },
 
-  // Save to local storage
   setLocal: (storageKey, data) => {
     try {
       localStorage.setItem(storageKey, JSON.stringify(data));
@@ -254,57 +159,79 @@ export const inquiryService = {
     }
   },
 
-  // Fetch merged inquiries (Backend API + LocalStorage)
+  // Fetch inquiries with backend API as authoritative source
   fetchCategory: async (storageKey, endpoint, typeLabel, badgeColor, linkPath) => {
     const localData = inquiryService.getLocal(storageKey);
+    const pendingLocal = localData.filter((item) => item._offlinePending === true);
 
-    let remoteData = [];
+    let remoteData = null;
     try {
-      const res = await fetchFast(`${BASE_URL}${endpoint}`, {}, 2500);
+      const res = await fetchFast(`${BASE_URL}${endpoint}`, {}, 3000);
       if (res.ok) {
-        remoteData = await res.json();
+        const json = await res.json();
+        if (Array.isArray(json)) {
+          remoteData = json.filter((item) => !isSampleRecord(item));
+        }
       }
     } catch (e) {
-      // Backend offline or unreachable: transparently use local queue
+      // Backend unreachable -> fall back to locally cached inquiries
     }
 
-    const combinedMap = new Map();
-    [...remoteData, ...localData].forEach((item) => {
+    // Flush any offline-queued inquiries once backend is reachable
+    if (remoteData !== null && pendingLocal.length > 0) {
+      for (const pendingItem of pendingLocal) {
+        try {
+          const { _offlinePending, ...cleanPayload } = pendingItem;
+          const postRes = await fetchFast(
+            `${BASE_URL}${endpoint}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(cleanPayload)
+            },
+            3000
+          );
+          if (postRes.ok) {
+            const saved = await postRes.json();
+            remoteData.unshift(saved);
+          }
+        } catch (err) {
+          // Leave queued if POST still fails
+        }
+      }
+    }
+
+    const sourceList = remoteData !== null ? remoteData : localData;
+    const seen = new Set();
+    const normalized = [];
+
+    sourceList.forEach((item) => {
       const key = item._id || item.id || `${item.email}_${item.createdAt || item.submittedAt}`;
-      if (!combinedMap.has(key)) {
-        combinedMap.set(key, {
-          ...item,
-          _type: typeLabel,
-          _badgeColor: badgeColor,
-          _linkPath: linkPath,
-          _detail: item.course || item.service || item.internship || item.inquiryType || item.message || "General Inquiry",
-          status: item.status || "New"
-        });
+      if (!seen.has(key)) {
+        seen.add(key);
+        normalized.push(normalizeInquiry(item, typeLabel, badgeColor, linkPath));
       }
     });
 
-    const merged = Array.from(combinedMap.values());
-    merged.sort((a, b) => {
+    normalized.sort((a, b) => {
       const timeA = new Date(a.createdAt || a.submittedAt || 0).getTime();
       const timeB = new Date(b.createdAt || b.submittedAt || 0).getTime();
       return timeB - timeA;
     });
 
-    // Mirror back to local storage so records remain available offline
     try {
-      localStorage.setItem(storageKey, JSON.stringify(merged));
+      localStorage.setItem(storageKey, JSON.stringify(normalized));
     } catch (e) {}
 
-    return merged;
+    return normalized;
   },
 
-  // Submit any inquiry from any form with guaranteed persistence
+  // Submit any real inquiry from website forms to backend & sync locally
   submitInquiry: async (storageKeyOrCategory, endpointOrData, maybeData) => {
     let storageKey = storageKeyOrCategory;
     let endpoint = endpointOrData;
     let rawData = maybeData;
 
-    // Gracefully handle 2-argument signature: submitInquiry('FREE_CONSULT', data) or submitInquiry('consultations', data)
     if (!maybeData && typeof endpointOrData === 'object' && endpointOrData !== null) {
       rawData = endpointOrData;
       const keyUpper = String(storageKeyOrCategory).toUpperCase();
@@ -322,51 +249,66 @@ export const inquiryService = {
 
     rawData = rawData || {};
     const id = rawData.id || `inq_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+    const nowIso = new Date().toISOString();
     const newInquiry = {
       ...rawData,
       id,
       _id: id,
-      status: rawData.status || "New",
-      createdAt: rawData.createdAt || new Date().toISOString(),
-      submittedAt: rawData.submittedAt || new Date().toISOString()
+      status: rawData.status || 'New',
+      createdAt: rawData.createdAt || nowIso,
+      submittedAt: rawData.submittedAt || nowIso
     };
 
-    // 1. Immediately save to LocalStorage (Instant local availability & cross-tab sync)
+    let savedRecord = newInquiry;
+    let syncedToServer = false;
+
     try {
-      const existing = inquiryService.getLocal(storageKey);
-      existing.unshift(newInquiry);
+      if (endpoint) {
+        const res = await fetchFast(
+          `${BASE_URL}${endpoint}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(newInquiry)
+          },
+          4000
+        );
+        if (res.ok) {
+          savedRecord = await res.json();
+          syncedToServer = true;
+        }
+      }
+    } catch (error) {
+      console.warn(`Backend API endpoint ${endpoint} unreachable; queued locally.`);
+    }
+
+    const recordToCache = syncedToServer
+      ? savedRecord
+      : { ...savedRecord, _offlinePending: true };
+
+    try {
+      const existing = inquiryService.getLocal(storageKey).filter(
+        (item) => (item._id || item.id) !== (recordToCache._id || recordToCache.id)
+      );
+      existing.unshift(recordToCache);
       localStorage.setItem(storageKey, JSON.stringify(existing));
-      broadcastUpdate(storageKey, 'create', newInquiry);
+      broadcastUpdate(storageKey, 'create', recordToCache);
     } catch (e) {
       console.error('LocalStorage write error:', e);
     }
 
-    // 2. Submit to Backend API asynchronously
-    try {
-      if (endpoint) {
-        await fetchFast(`${BASE_URL}${endpoint}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(newInquiry)
-        }, 3000);
-      }
-    } catch (error) {
-      console.warn(`Backend API endpoint ${endpoint} offline or sleeping. Saved safely to client sync queue.`);
-    }
-
-    return newInquiry;
+    return savedRecord;
   },
 
   // Update status or notes for an inquiry
   updateStatus: async (storageKey, endpoint, idToUpdate, newStatus, extraData = {}) => {
     try {
       const existing = inquiryService.getLocal(storageKey);
-      const updated = existing.map((item) => {
-        if ((item._id || item.id) === idToUpdate) {
-          return { ...item, status: newStatus, ...extraData };
-        }
-        return item;
-      });
+      const updated = existing.map((item) =>
+        (item._id || item.id) === idToUpdate
+          ? { ...item, status: newStatus, ...extraData }
+          : item
+      );
       localStorage.setItem(storageKey, JSON.stringify(updated));
       broadcastUpdate(storageKey, 'update_status');
     } catch (e) {
@@ -374,11 +316,15 @@ export const inquiryService = {
     }
 
     try {
-      await fetchFast(`${BASE_URL}${endpoint}/${idToUpdate}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status: newStatus, ...extraData })
-      }, 2500);
+      await fetchFast(
+        `${BASE_URL}${endpoint}/${idToUpdate}`,
+        {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: newStatus, ...extraData })
+        },
+        3000
+      );
     } catch (e) {}
   },
 
@@ -394,88 +340,12 @@ export const inquiryService = {
     }
 
     try {
-      await fetchFast(`${BASE_URL}${endpoint}/${idToDelete}`, {
-        method: 'DELETE'
-      }, 2500);
+      await fetchFast(
+        `${BASE_URL}${endpoint}/${idToDelete}`,
+        { method: 'DELETE' },
+        3000
+      );
     } catch (e) {}
-  },
-
-  // Simulate a live inquiry for immediate testing and verification
-  simulateTestInquiry: async (typeKey = 'COURSE') => {
-    const names = ['Kavita Rathod', 'Hardik Patel', 'Rohan Mehta', 'Aayushi Shah', 'Divyesh Parekh'];
-    const randomName = names[Math.floor(Math.random() * names.length)];
-    const randomPhone = `98${Math.floor(10000000 + Math.random() * 90000000)}`;
-    const randomEmail = `${randomName.toLowerCase().replace(' ', '.')}@gmail.com`;
-
-    let cat = INQUIRY_CATEGORIES[typeKey] || INQUIRY_CATEGORIES.COURSE;
-    let details = {};
-
-    switch (typeKey) {
-      case 'COURSE':
-        details = {
-          name: randomName,
-          email: randomEmail,
-          phone: randomPhone,
-          course: 'Full Stack Development (MERN)',
-          status: 'New'
-        };
-        break;
-      case 'SERVICE':
-        details = {
-          name: randomName,
-          email: randomEmail,
-          phone: randomPhone,
-          service: 'Website & App Development',
-          message: 'Need quotation for a business website with payment gateway and admin panel.',
-          status: 'New'
-        };
-        break;
-      case 'FREE_CONSULT':
-        details = {
-          name: randomName,
-          email: randomEmail,
-          phone: randomPhone,
-          businessName: `${randomName.split(' ')[1]} Solutions`,
-          service: 'Digital Marketing & SEO',
-          preferredDate: new Date(Date.now() + 86400000).toISOString().split('T')[0],
-          message: 'Requested 30-min strategy call for lead growth.',
-          status: 'New'
-        };
-        break;
-      case 'TEAM_CONSULT':
-        details = {
-          name: randomName,
-          email: randomEmail,
-          phone: randomPhone,
-          inquiryType: 'Full-Stack Engineering Consultation',
-          message: 'Want to consult with lead architect about tech stack migration.',
-          status: 'New'
-        };
-        break;
-      case 'INTERNSHIP':
-        details = {
-          name: randomName,
-          email: randomEmail,
-          phone: randomPhone,
-          internship: 'Web Development Internship',
-          experience: '3rd year engineering, knows HTML/CSS/React',
-          message: 'Applying for summer internship.',
-          status: 'New'
-        };
-        break;
-      case 'CONTACT':
-      default:
-        details = {
-          name: randomName,
-          email: randomEmail,
-          phone: randomPhone,
-          message: 'Hello, please send details regarding IT training and software services.',
-          status: 'New'
-        };
-        break;
-    }
-
-    return await inquiryService.submitInquiry(cat.storageKey, cat.endpoint, details);
   },
 
   // Export dataset to CSV
@@ -491,7 +361,7 @@ export const inquiryService = {
       `"${i.name || ''}"`,
       `"${i.email || ''}"`,
       `"${i.phone || ''}"`,
-      `"${(i._detail || i.course || i.service || i.message || '').replace(/"/g, '""')}"`,
+      `"${(i._detail || i.course || i.courseName || i.service || i.serviceName || i.message || '').replace(/"/g, '""')}"`,
       `"${i.status || 'New'}"`,
       `"${new Date(i.createdAt || i.submittedAt || Date.now()).toLocaleString('en-IN')}"`
     ]);

@@ -17,9 +17,9 @@ export default function ScrollProgress() {
   }, []);
 
   return (
-    <div className="scroll-progress pointer-events-none fixed inset-x-0 top-0 z-50 h-1 overflow-hidden">
+    <div className="scroll-progress pointer-events-none fixed inset-x-0 top-0 z-50 h-[3px] overflow-hidden bg-transparent">
       <div
-        className="scroll-progress-bar h-full bg-gradient-to-r from-sky-400 via-fuchsia-400 to-cyan-300 transition-all duration-200 ease-out"
+        className="h-full bg-[#024430] transition-all duration-150 ease-out"
         style={{ width: `${progress}%` }}
       />
     </div>

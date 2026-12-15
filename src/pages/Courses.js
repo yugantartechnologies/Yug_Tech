@@ -7,6 +7,7 @@ import { useScrollAnimation } from "../hooks/useScrollAnimation";
 import FAQSection from "../components/FAQSection";
 import useFaqByCategory from "../hooks/useFaqByCategory";
 import { FAQ_CATEGORIES } from "../constants/faqDefaults";
+import { Button, SectionHeader, Tilt3DCard } from "../components/ui";
 import itEducationHeroImg from "../public/it_services_hero.jpg";
 
 export default function Courses() {
@@ -28,10 +29,6 @@ export default function Courses() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, []);
-
-  useEffect(() => {
-    document.title = "IT Courses Ahmedabad - YugAntar Technologies";
   }, []);
 
   const courses = [
@@ -134,82 +131,68 @@ export default function Courses() {
   };
 
   return (
-    <div className="bg-slate-50 text-slate-900 min-h-screen">
+    <div className="bg-brand-surface text-brand-text font-sans min-h-screen">
 
       <Navbar />
 
       {/* Hero Section */}
-      <section className="bg-slate-50 pt-20 sm:pt-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-16 lg:py-20 flex flex-col lg:flex-row items-center gap-8 sm:gap-10">
+      <section className="bg-white pt-20 sm:pt-28 pb-6 sm:pb-8 px-4 sm:px-6">
+        <div className="relative overflow-hidden max-w-7xl mx-auto bg-[#E0F1F4] border border-[#CDE2E7] rounded-[18px] sm:rounded-[24px] lg:rounded-[32px] p-5 sm:p-10 lg:p-14 flex flex-col lg:flex-row items-center gap-8 sm:gap-10">
 
-          <div className="lg:w-1/2 w-full text-center lg:text-left">
-            <h1 className="text-3xl lg:text-5xl font-bold mb-4 text-slate-900">
+          <div className="lg:w-1/2 w-full text-center lg:text-left relative z-10">
+            <div className="inline-flex items-center gap-3 mb-3">
+              <span className="w-10 h-px bg-[#8EA4AC]" aria-hidden />
+              <span className="text-xs sm:text-sm font-semibold text-[#4E6770]">
+                Training &amp; Career Programs
+              </span>
+            </div>
+
+            <h1 className="font-display text-3xl lg:text-[46px] font-bold mb-4 text-[#024430] leading-[1.14]">
               Our IT Courses
             </h1>
 
-            <p className="text-base sm:text-lg text-slate-600 mb-6 max-w-xl mx-auto lg:mx-0">
-              Learn industry-ready technologies and start your career in IT with expert training and live projects.
+            <p className="text-sm sm:text-base text-[#3D565F] mb-7 max-w-xl mx-auto lg:mx-0 leading-relaxed">
+              Learn industry-ready technologies and build your IT career with mentor-led training and live software projects.
             </p>
 
-            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center lg:justify-start">
-
-              <button
+            <div className="flex flex-col sm:flex-row gap-3 justify-center lg:justify-start">
+              <Button
+                size="lg"
                 onClick={() => handleEnrollClick(null)}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-3 bg-gradient-to-r from-orange-500 to-orange-600 px-6 py-3.5 rounded-xl font-bold text-white shadow-xl hover:shadow-orange-500/35 hover:-translate-y-0.5 transition cursor-pointer text-sm"
+                className="w-full sm:w-auto"
               >
                 Book Free Demo Class
-              </button>
+              </Button>
 
               <a
                 href="tel:+919054372690"
-                className="w-full sm:w-auto inline-flex items-center justify-center px-5 py-3.5 border-2 border-orange-500 text-orange-600 rounded-xl font-semibold hover:bg-orange-50 hover:text-orange-700 transition text-sm"
+                className="w-full sm:w-auto inline-flex items-center justify-center px-5 py-3 border border-[#024430] bg-white text-[#024430] hover:bg-[#024430] hover:text-[#FFE7BB] rounded-[4px] font-bold transition-colors text-sm"
               >
                 Call: +91 9054372690
               </a>
-
-              <a
-                href="tel:+917859982605"
-                className="w-full sm:w-auto inline-flex items-center justify-center px-5 py-3.5 border-2 border-sky-500 text-sky-600 rounded-xl font-semibold hover:bg-sky-50 hover:text-sky-700 transition text-sm"
-              >
-                Call: +91 7859982605
-              </a>
-
             </div>
           </div>
 
-          <div className="lg:w-1/2 flex justify-center w-full">
-            <div className="relative w-full max-w-xl group">
-              {/* Glow Spotlight Effect */}
-              <div className="absolute -inset-1.5 bg-gradient-to-r from-orange-500/20 via-sky-500/20 to-indigo-500/20 rounded-3xl blur-xl opacity-50 group-hover:opacity-75 transition duration-700 pointer-events-none" />
-
-              {/* Professional IT Showcase Image Frame */}
-              <div className="relative bg-slate-950 border border-slate-800 rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl">
-                {/* Clean Header Bar */}
-                <div className="flex items-center justify-between border-b border-slate-800/80 px-4 sm:px-5 py-3 bg-slate-900/90 backdrop-blur-md">
-                  <div className="flex items-center gap-2">
-                    <span className="w-3 h-3 rounded-full bg-red-500" />
-                    <span className="w-3 h-3 rounded-full bg-amber-500" />
-                    <span className="w-3 h-3 rounded-full bg-emerald-500" />
-                  </div>
-                  <div className="flex items-center gap-1.5 bg-slate-950 border border-slate-800 px-3 py-1 rounded-lg text-[11px] font-mono text-slate-300">
-                    <span className="text-orange-400">🌐</span> yugantartechnologies.com
-                  </div>
-                  <div className="w-12" />
-                </div>
-
-                {/* Clean High Quality Hero Image */}
-                <div className="relative h-72 sm:h-96 md:h-[400px] w-full overflow-hidden bg-slate-900">
-                  <img
-                    src={itEducationHeroImg}
-                    alt="Yugantar Technologies IT Education & Software Training"
-                    onError={(e) => {
-                      e.currentTarget.src = "https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=1200&auto=format&fit=crop";
-                    }}
-                    className="w-full h-full object-cover object-center transform group-hover:scale-105 transition-transform duration-700 block"
-                  />
-                </div>
+          <div className="lg:w-1/2 flex justify-center w-full relative z-10">
+            <Tilt3DCard maxTilt={4} scale={1.01} className="w-full max-w-xl">
+              <div className="w-full bg-white border border-[#CDE2E7] rounded-[12px] p-2.5 shadow-[0_0_30px_rgba(14,41,50,0.08)]">
+              <div className="relative h-64 sm:h-80 w-full overflow-hidden rounded-[8px]">
+                <img
+                  src={itEducationHeroImg}
+                  alt="Yugantar Technologies IT Education & Software Training"
+                  onError={(e) => {
+                    e.currentTarget.src = "https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=1200&auto=format&fit=crop";
+                  }}
+                  className="w-full h-full object-cover object-center"
+                  width={1200}
+                  height={800}
+                  loading="eager"
+                  decoding="async"
+                  fetchPriority="high"
+                />
               </div>
             </div>
+            </Tilt3DCard>
           </div>
 
         </div>
@@ -218,17 +201,12 @@ export default function Courses() {
       {/* Courses Section */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
 
-        <div className="text-center mb-8 sm:mb-12">
-
-          <h2 className="text-2xl sm:text-4xl md:text-5xl font-bold mb-3 sm:mb-4 bg-gradient-to-r from-indigo-500 to-purple-600 bg-clip-text text-transparent">
-            Explore Our Courses 
-          </h2>
-
-          <p className="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto">
-            Choose from our industry-focused IT courses designed to help you build real-world skills and start a successful tech career.
-          </p>
-
-        </div>
+        <SectionHeader
+          eyebrow="Our Courses"
+          title="Explore Our Courses"
+          description="Choose from our industry-focused IT courses designed to help you build real-world skills and start a successful tech career."
+          className="mb-8 sm:mb-12"
+        />
 
         <div
           ref={ref}
@@ -244,9 +222,11 @@ export default function Courses() {
                 transition: "all 0.6s ease",
                 transitionDelay: `${index * 120}ms`,
               }}
-              className=" transition duration-300"
+              className="transition duration-300"
             >
-              <CourseCard course={course} onEnroll={handleEnroll} />
+              <Tilt3DCard maxTilt={6}>
+                <CourseCard course={course} onEnroll={handleEnroll} />
+              </Tilt3DCard>
             </div>
           ))}
 
@@ -255,35 +235,32 @@ export default function Courses() {
       </section>
 
       {/* CTA Section */}
-      <section className="mt-16 site-card rounded-3xl p-12 text-center mx-6 lg:mx-auto max-w-7xl">
+      <section className="mt-16 site-card border-brand-border rounded-3xl p-12 text-center mx-6 lg:mx-auto max-w-7xl">
 
-        <h3 className="text-3xl font-bold mb-4">
+        <h3 className="font-display text-3xl font-extrabold text-brand-navy mb-4">
           Ready to Start Your IT Career?
         </h3>
 
-        <p className="text-lg text-slate-600 mb-8">
+        <p className="text-lg text-brand-muted mb-8">
           Join thousands of students who have built successful careers with YugAntar Technologies.
         </p>
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
 
-          <button
-            onClick={() => handleEnrollClick(null)}
-            className="inline-flex items-center justify-center gap-3 bg-gradient-to-r from-orange-500 to-orange-600 px-6 py-3 rounded-xl font-bold text-white shadow-xl hover:shadow-orange-500/35 hover:-translate-y-0.5 transition cursor-pointer"
-          >
+          <Button size="lg" onClick={() => handleEnrollClick(null)}>
             Book Free Demo Class
-          </button>
+          </Button>
 
           <a
             href="tel:+919054372690"
-            className="px-6 py-3 border-2 border-orange-500 text-orange-600 rounded-xl font-semibold hover:bg-orange-50 transition"
+            className="px-6 py-3 border-2 border-brand-orange text-brand-darkorange rounded-xl font-semibold hover:bg-brand-lightorange transition"
           >
             Call: +91 9054372690
           </a>
 
           <a
             href="tel:+917859982605"
-            className="px-6 py-3 border-2 border-sky-500 text-sky-600 rounded-xl font-semibold hover:bg-sky-50 transition"
+            className="px-6 py-3 border-2 border-brand-blue text-brand-blue rounded-xl font-semibold hover:bg-primary-50 transition"
           >
             Call: +91 7859982605
           </a>

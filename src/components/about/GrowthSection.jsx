@@ -1,152 +1,118 @@
 import React from "react";
-import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { GraduationCap, Building2, ArrowRight, Check } from "lucide-react";
+import { Button, SectionHeader } from "../ui";
+
+/**
+ * One pathway card (students / businesses). Shared layout to keep both DRY.
+ */
+function PathwayCard({
+  data,
+  icon: Icon,
+  flowLabel,
+  defaultLink,
+  buttonVariant,
+  delay = 0,
+}) {
+  return (
+    <motion.div
+      className="group relative bg-white border border-brand-border rounded-3xl p-6 sm:p-10 shadow-sm hover:shadow-brand hover:border-brand-cyan hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between"
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.4, delay }}
+    >
+      <div className="space-y-6">
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-brand-blue bg-primary-50 px-3 py-1 rounded-full border border-primary-100">
+            {data.eyebrow}
+          </span>
+          <div className="w-12 h-12 flex-shrink-0 rounded-2xl bg-primary-50 border border-primary-100 text-brand-blue flex items-center justify-center group-hover:scale-110 group-hover:bg-brand-blue group-hover:text-white transition-all duration-300">
+            <Icon className="w-6 h-6" />
+          </div>
+        </div>
+
+        <h3 className="font-display text-xl sm:text-2xl font-extrabold text-brand-navy group-hover:text-brand-blue transition-colors">
+          {data.title}
+        </h3>
+
+        <p className="text-brand-muted text-sm leading-relaxed">
+          {data.description}
+        </p>
+
+        {/* Flow Pills */}
+        {data.flow && (
+          <div className="pt-2">
+            <p className="text-xs font-bold text-brand-muted uppercase tracking-wider mb-3">
+              {flowLabel}
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              {data.flow.map((step, i) => (
+                <React.Fragment key={i}>
+                  <span className="px-3 py-1.5 rounded-xl bg-brand-surface border border-brand-border text-brand-navy text-xs font-bold flex items-center gap-1.5">
+                    <Check className="w-3.5 h-3.5 text-brand-blue" />
+                    {step}
+                  </span>
+                  {i < data.flow.length - 1 && (
+                    <span className="text-slate-300 text-xs font-bold">→</span>
+                  )}
+                </React.Fragment>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="pt-8 mt-8 border-t border-brand-border">
+        <Button
+          to={data.buttonLink || defaultLink}
+          variant={buttonVariant}
+          size="lg"
+          fullWidth
+          className="min-h-[44px]"
+        >
+          {data.buttonText}
+          <ArrowRight className="w-4 h-4" />
+        </Button>
+      </div>
+    </motion.div>
+  );
+}
 
 export default function GrowthSection({ students, businesses }) {
   if (!students && !businesses) return null;
 
   return (
-    <section className="py-24 px-6 bg-slate-50/80 border-b border-slate-200/80">
+    <section className="py-16 sm:py-24 px-4 sm:px-6 bg-brand-surface border-b border-brand-border">
       <div className="max-w-7xl mx-auto">
-        
-        <div className="text-center mb-16 space-y-3">
-          <span className="text-sky-600 font-mono text-xs font-semibold tracking-wider uppercase bg-sky-100/80 px-3.5 py-1.5 rounded-md border border-sky-200 inline-block">
-            DUAL IMPACT PIPELINE
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-            Tailored Pathways for Talent & Enterprises
-          </h2>
-        </div>
+        <SectionHeader
+          className="mb-12 sm:mb-16"
+          eyebrow="DUAL IMPACT PIPELINE"
+          title="Tailored Pathways for Talent & Enterprises"
+        />
 
-        <div className="grid md:grid-cols-2 gap-10">
-          
-          {/* Card 1: Students */}
+        <div className="grid md:grid-cols-2 gap-6 sm:gap-10">
           {students && (
-            <motion.div
-              className="group relative bg-white border border-slate-200/90 rounded-3xl p-8 sm:p-10 shadow-md shadow-slate-200/50 hover:shadow-2xl hover:shadow-sky-500/15 hover:border-sky-300 hover:-translate-y-1.5 transition-all duration-400 flex flex-col justify-between"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.4 }}
-            >
-              <div className="space-y-6">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-mono font-semibold uppercase text-sky-700 bg-sky-50 px-3 py-1 rounded-md border border-sky-100">
-                    {students.eyebrow}
-                  </span>
-                  <div className="w-12 h-12 rounded-2xl bg-sky-50 border border-sky-100 text-sky-600 flex items-center justify-center group-hover:scale-110 group-hover:bg-sky-500 group-hover:text-white transition-all duration-300">
-                    <GraduationCap className="w-6 h-6" />
-                  </div>
-                </div>
-
-                <h3 className="text-2xl font-extrabold text-slate-900 group-hover:text-sky-600 transition-colors">
-                  {students.title}
-                </h3>
-
-                <p className="text-slate-600 text-sm leading-relaxed font-normal">
-                  {students.description}
-                </p>
-
-                {/* Flow Pills */}
-                {students.flow && (
-                  <div className="pt-2">
-                    <p className="text-xs font-mono font-semibold text-slate-400 uppercase tracking-wider mb-3">
-                      Career Roadmap:
-                    </p>
-                    <div className="flex flex-wrap items-center gap-2">
-                      {students.flow.map((step, i) => (
-                        <React.Fragment key={i}>
-                          <span className="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-800 text-xs font-bold flex items-center gap-1.5">
-                            <Check className="w-3.5 h-3.5 text-sky-600" />
-                            {step}
-                          </span>
-                          {i < students.flow.length - 1 && (
-                            <span className="text-slate-300 text-xs font-bold">→</span>
-                          )}
-                        </React.Fragment>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              <div className="pt-8 mt-8 border-t border-slate-100">
-                <Link
-                  to={students.buttonLink || "/courses"}
-                  className="w-full inline-flex items-center justify-center gap-2 bg-gradient-to-r from-sky-600 via-blue-600 to-indigo-600 text-white px-6 py-3.5 rounded-xl font-bold transition duration-300 shadow-md shadow-sky-500/20 hover:shadow-lg hover:-translate-y-0.5 text-sm"
-                >
-                  {students.buttonText}
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-              </div>
-            </motion.div>
+            <PathwayCard
+              data={students}
+              icon={GraduationCap}
+              flowLabel="Career Roadmap:"
+              defaultLink="/courses"
+              buttonVariant="primary"
+            />
           )}
 
-          {/* Card 2: Businesses */}
           {businesses && (
-            <motion.div
-              className="group relative bg-white border border-slate-200/90 rounded-3xl p-8 sm:p-10 shadow-md shadow-slate-200/50 hover:shadow-2xl hover:shadow-blue-500/15 hover:border-blue-300 hover:-translate-y-1.5 transition-all duration-400 flex flex-col justify-between"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.4, delay: 0.1 }}
-            >
-              <div className="space-y-6">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-mono font-semibold uppercase text-indigo-700 bg-indigo-50 px-3 py-1 rounded-md border border-indigo-100">
-                    {businesses.eyebrow}
-                  </span>
-                  <div className="w-12 h-12 rounded-2xl bg-indigo-50 border border-indigo-100 text-indigo-600 flex items-center justify-center group-hover:scale-110 group-hover:bg-indigo-600 group-hover:text-white transition-all duration-300">
-                    <Building2 className="w-6 h-6" />
-                  </div>
-                </div>
-
-                <h3 className="text-2xl font-extrabold text-slate-900 group-hover:text-indigo-600 transition-colors">
-                  {businesses.title}
-                </h3>
-
-                <p className="text-slate-600 text-sm leading-relaxed font-normal">
-                  {businesses.description}
-                </p>
-
-                {/* Flow Pills */}
-                {businesses.flow && (
-                  <div className="pt-2">
-                    <p className="text-xs font-mono font-semibold text-slate-400 uppercase tracking-wider mb-3">
-                      Digital Growth Blueprint:
-                    </p>
-                    <div className="flex flex-wrap items-center gap-2">
-                      {businesses.flow.map((step, i) => (
-                        <React.Fragment key={i}>
-                          <span className="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-800 text-xs font-bold flex items-center gap-1.5">
-                            <Check className="w-3.5 h-3.5 text-indigo-600" />
-                            {step}
-                          </span>
-                          {i < businesses.flow.length - 1 && (
-                            <span className="text-slate-300 text-xs font-bold">→</span>
-                          )}
-                        </React.Fragment>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              <div className="pt-8 mt-8 border-t border-slate-100">
-                <Link
-                  to={businesses.buttonLink || "/services"}
-                  className="w-full inline-flex items-center justify-center gap-2 border border-slate-300 hover:border-indigo-500 bg-slate-900 hover:bg-indigo-950 text-white px-6 py-3.5 rounded-xl font-bold transition duration-300 shadow-md hover:-translate-y-0.5 text-sm"
-                >
-                  {businesses.buttonText}
-                  <ArrowRight className="w-4 h-4 text-white" />
-                </Link>
-              </div>
-            </motion.div>
+            <PathwayCard
+              data={businesses}
+              icon={Building2}
+              flowLabel="Digital Growth Blueprint:"
+              defaultLink="/services"
+              buttonVariant="dark"
+              delay={0.1}
+            />
           )}
-
         </div>
-
       </div>
     </section>
   );

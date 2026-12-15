@@ -11,98 +11,14 @@ const DB_FILE = path.join(__dirname, 'server_db.json');
 app.use(cors());
 app.use(express.json());
 
-// Initialize database file if not exists
+// Initialize empty database structure if not exists (no sample/seed data)
 const defaultData = {
-  courseInquiries: [
-    {
-      id: "seed_c1",
-      name: "Rahul Sharma",
-      email: "rahul.sharma@gmail.com",
-      phone: "9876543210",
-      course: "Full Stack Development (MERN)",
-      createdAt: new Date(Date.now() - 3600000 * 4).toISOString(),
-      submittedAt: new Date(Date.now() - 3600000 * 4).toISOString()
-    },
-    {
-      id: "seed_c2",
-      name: "Sneha Patel",
-      email: "sneha.patel@outlook.com",
-      phone: "9823456789",
-      course: "Python Development",
-      createdAt: new Date(Date.now() - 3600000 * 18).toISOString(),
-      submittedAt: new Date(Date.now() - 3600000 * 18).toISOString()
-    }
-  ],
-  serviceBookings: [
-    {
-      id: "seed_s1",
-      name: "Amit Trivedi",
-      email: "amit.trivedi@company.in",
-      phone: "9988776655",
-      service: "Website Development",
-      message: "Looking for an e-commerce website development for our retail store in Ahmedabad.",
-      createdAt: new Date(Date.now() - 3600000 * 6).toISOString(),
-      submittedAt: new Date(Date.now() - 3600000 * 6).toISOString()
-    },
-    {
-      id: "seed_s2",
-      name: "Pooja Mehta",
-      email: "pooja.mehta@brandvibe.com",
-      phone: "9123456780",
-      service: "Digital Marketing",
-      message: "Need Google Ads & Meta Ads campaign management for lead generation.",
-      createdAt: new Date(Date.now() - 3600000 * 24).toISOString(),
-      submittedAt: new Date(Date.now() - 3600000 * 24).toISOString()
-    }
-  ],
-  generalInquiries: [
-    {
-      id: "seed_g1",
-      name: "Karan Desai",
-      email: "karan.desai@gmail.com",
-      phone: "9898012345",
-      message: "I want to visit your Memnagar office to discuss custom software development.",
-      createdAt: new Date(Date.now() - 3600000 * 8).toISOString()
-    }
-  ],
-  freeConsultations: [
-    {
-      id: "fc_seed1",
-      name: "Vikram Rathi",
-      email: "vikram@rathienterprises.com",
-      phone: "9879011223",
-      businessName: "Rathi Enterprises",
-      service: "SEO Optimization",
-      preferredDate: new Date(Date.now() + 86400000 * 2).toISOString().split("T")[0],
-      message: "Need consultation on improving Google rankings in Ahmedabad region.",
-      status: "New",
-      createdAt: new Date(Date.now() - 3600000 * 10).toISOString()
-    }
-  ],
-  teamConsultations: [
-    {
-      id: "tc_seed1",
-      name: "Deepak Joshi",
-      email: "deepak.j@techsolutions.com",
-      phone: "9765432109",
-      inquiryType: "Technical Architecture & Cloud",
-      message: "Require a dedicated tech consultation for migrating our legacy portal to cloud.",
-      createdAt: new Date(Date.now() - 3600000 * 12).toISOString()
-    }
-  ],
-  internshipInquiries: [
-    {
-      id: "seed_i1",
-      name: "Anjali Verma",
-      email: "anjali.verma@college.edu",
-      phone: "9812345678",
-      internship: "React & Node.js Developer Intern",
-      experience: "Completed 3rd year B.Tech, built 2 MERN projects",
-      message: "Seeking a 6-month hands-on internship at Yugantar Technologies.",
-      createdAt: new Date(Date.now() - 3600000 * 15).toISOString(),
-      submittedAt: new Date(Date.now() - 3600000 * 15).toISOString()
-    }
-  ],
+  courseInquiries: [],
+  serviceBookings: [],
+  generalInquiries: [],
+  freeConsultations: [],
+  teamConsultations: [],
+  internshipInquiries: [],
   students: [],
   attendances: []
 };
@@ -171,13 +87,17 @@ app.get('/api/course-inquiries', (req, res) => {
 
 app.post('/api/course-inquiries', (req, res) => {
   const db = readDB();
+  const recordId = req.body.id || req.body._id || `inq_${Date.now()}`;
+  const courseTitle = req.body.course || req.body.courseName || "General Course";
   const inquiry = {
-    id: req.body.id || Date.now().toString(),
-    _id: req.body.id || Date.now().toString(),
+    id: recordId,
+    _id: recordId,
     name: req.body.name || "Anonymous",
     email: req.body.email || "",
     phone: req.body.phone || "",
-    course: req.body.course || "General Course",
+    course: courseTitle,
+    courseName: courseTitle,
+    message: req.body.message || "",
     createdAt: req.body.createdAt || new Date().toISOString(),
     submittedAt: req.body.submittedAt || new Date().toISOString(),
     status: req.body.status || "New"
@@ -217,13 +137,16 @@ app.get('/api/service-bookings', (req, res) => {
 
 app.post('/api/service-bookings', (req, res) => {
   const db = readDB();
+  const recordId = req.body.id || req.body._id || `inq_${Date.now()}`;
+  const serviceTitle = req.body.service || req.body.serviceName || "General Service";
   const booking = {
-    id: req.body.id || Date.now().toString(),
-    _id: req.body.id || Date.now().toString(),
+    id: recordId,
+    _id: recordId,
     name: req.body.name || "Anonymous",
     email: req.body.email || "",
     phone: req.body.phone || "",
-    service: req.body.service || "General Service",
+    service: serviceTitle,
+    serviceName: serviceTitle,
     message: req.body.message || "",
     createdAt: req.body.createdAt || new Date().toISOString(),
     submittedAt: req.body.submittedAt || new Date().toISOString(),
@@ -264,14 +187,17 @@ app.get('/api/inquiries', (req, res) => {
 
 app.post('/api/inquiries', (req, res) => {
   const db = readDB();
+  const recordId = req.body.id || req.body._id || `inq_${Date.now()}`;
   const inquiry = {
-    id: req.body.id || Date.now().toString(),
-    _id: req.body.id || Date.now().toString(),
+    id: recordId,
+    _id: recordId,
     name: req.body.name || "Anonymous",
     email: req.body.email || "",
     phone: req.body.phone || "",
+    subject: req.body.subject || "Website Contact",
     message: req.body.message || "",
     createdAt: req.body.createdAt || new Date().toISOString(),
+    submittedAt: req.body.submittedAt || new Date().toISOString(),
     status: req.body.status || "New"
   };
   db.generalInquiries.unshift(inquiry);
@@ -309,18 +235,22 @@ app.get('/api/free-consultations', (req, res) => {
 
 app.post('/api/free-consultations', (req, res) => {
   const db = readDB();
+  const recordId = req.body.id || req.body._id || `fc_${Date.now()}`;
   const consultation = {
-    id: req.body.id || `fc_${Date.now()}`,
-    _id: req.body.id || `fc_${Date.now()}`,
+    id: recordId,
+    _id: recordId,
     name: req.body.name || "Anonymous",
     email: req.body.email || "",
     phone: req.body.phone || "",
     businessName: req.body.businessName || "N/A",
     service: req.body.service || "General Consultation",
     preferredDate: req.body.preferredDate || new Date().toISOString().split("T")[0],
+    budget: req.body.budget || "",
+    source: req.body.source || "",
     message: req.body.message || "",
     status: req.body.status || "New",
-    createdAt: req.body.createdAt || new Date().toISOString()
+    createdAt: req.body.createdAt || new Date().toISOString(),
+    submittedAt: req.body.submittedAt || new Date().toISOString()
   };
   db.freeConsultations.unshift(consultation);
   writeDB(db);
@@ -357,15 +287,19 @@ app.get('/api/team-consultations', (req, res) => {
 
 app.post('/api/team-consultations', (req, res) => {
   const db = readDB();
+  const recordId = req.body.id || req.body._id || `tc_${Date.now()}`;
+  const topicTitle = req.body.inquiryType || req.body.topic || "General Consultation";
   const consultation = {
-    id: req.body.id || `tc_${Date.now()}`,
-    _id: req.body.id || `tc_${Date.now()}`,
+    id: recordId,
+    _id: recordId,
     name: req.body.name || "Anonymous",
     email: req.body.email || "",
     phone: req.body.phone || "",
-    inquiryType: req.body.inquiryType || "General Consultation",
+    inquiryType: topicTitle,
+    topic: topicTitle,
     message: req.body.message || "",
     createdAt: req.body.createdAt || new Date().toISOString(),
+    submittedAt: req.body.submittedAt || new Date().toISOString(),
     status: req.body.status || "New"
   };
   db.teamConsultations.unshift(consultation);
@@ -403,9 +337,10 @@ app.get('/api/internship-inquiries', (req, res) => {
 
 app.post('/api/internship-inquiries', (req, res) => {
   const db = readDB();
+  const recordId = req.body.id || req.body._id || `int_${Date.now()}`;
   const application = {
-    id: req.body.id || Date.now().toString(),
-    _id: req.body.id || Date.now().toString(),
+    id: recordId,
+    _id: recordId,
     name: req.body.name || "Anonymous",
     email: req.body.email || "",
     phone: req.body.phone || "",
@@ -500,12 +435,86 @@ app.post('/api/attendances', (req, res) => {
   res.status(201).json(attendance);
 });
 
-// Serve frontend build if exists
+// SEO Manifest for canonical redirects, private routes, and true 404 status handling
+const seoManifestPath = path.join(__dirname, 'src', 'seo', 'seoManifest.json');
+let seoManifest = { redirects: {}, routes: [] };
+try {
+  if (fs.existsSync(seoManifestPath)) {
+    seoManifest = JSON.parse(fs.readFileSync(seoManifestPath, 'utf8'));
+  }
+} catch (err) {
+  console.warn('Could not load seoManifest.json:', err.message);
+}
+
+const KNOWN_ROUTE_SET = new Set((seoManifest.routes || []).map((r) => r.path));
+
+// Trailing slash consistency & canonical service sub-path 301 redirects
+app.use((req, res, next) => {
+  if (req.method !== 'GET' || req.path.startsWith('/api/')) return next();
+
+  if (req.path.length > 1 && req.path.endsWith('/')) {
+    const cleanPath = req.path.replace(/\/+$/, '');
+    const query = req.url.slice(req.path.length);
+    return res.redirect(301, cleanPath + query);
+  }
+
+  const redirectTarget = seoManifest.redirects?.[req.path];
+  if (redirectTarget) {
+    return res.redirect(301, redirectTarget);
+  }
+
+  return next();
+});
+
+// Serve static assets (JS, CSS, images, sitemap.xml, robots.txt) WITHOUT directory trailing-slash redirects
 const buildPath = path.join(__dirname, 'build');
 if (fs.existsSync(buildPath)) {
-  app.use(express.static(buildPath));
+  app.use(
+    express.static(buildPath, {
+      redirect: false,
+      index: false,
+      setHeaders: (res, filePath) => {
+        if (filePath.includes(`${path.sep}static${path.sep}`)) {
+          res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        } else if (/\.(webp|png|jpe?g|svg|ico|woff2?)$/i.test(filePath)) {
+          res.setHeader('Cache-Control', 'public, max-age=604800');
+        } else if (/\.html$/i.test(filePath)) {
+          res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+        }
+      },
+    })
+  );
+
   app.get('*', (req, res) => {
-    res.sendFile(path.join(buildPath, 'index.html'));
+    const cleanPath = req.path === '/' ? '/' : req.path.replace(/\/+$/, '');
+    const isPrivateAppPath =
+      cleanPath.startsWith('/admin') ||
+      cleanPath === '/login' ||
+      cleanPath === '/attendance' ||
+      cleanPath === '/registration';
+
+    if (!isPrivateAppPath && !KNOWN_ROUTE_SET.has(cleanPath)) {
+      res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+      const notFoundPage = path.join(buildPath, '404.html');
+      if (fs.existsSync(notFoundPage)) {
+        return res.status(404).sendFile(notFoundPage);
+      }
+      return res.status(404).sendFile(path.join(buildPath, 'index.html'));
+    }
+
+    if (isPrivateAppPath) {
+      res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    }
+
+    const prerenderedPath =
+      cleanPath === '/'
+        ? path.join(buildPath, 'index.html')
+        : path.join(buildPath, cleanPath.replace(/^\/+/, ''), 'index.html');
+
+    if (fs.existsSync(prerenderedPath)) {
+      return res.sendFile(prerenderedPath);
+    }
+    return res.sendFile(path.join(buildPath, 'index.html'));
   });
 }
 

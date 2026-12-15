@@ -103,17 +103,17 @@ const Attendance = () => {
       <Navbar />
 
       {/* Main Container */}
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4 py-24">
+      <div className="min-h-screen flex items-center justify-center bg-brand-surface px-4 py-24">
 
         {/* Card */}
-        <div className="site-card w-full max-w-md rounded-2xl p-8">
+        <div className="site-card w-full max-w-md rounded-2xl p-8 !border-brand-border">
 
           {/* Heading */}
-          <h2 className="text-3xl font-bold text-center text-slate-900">
+          <h2 className="font-display text-3xl font-bold text-center text-brand-navy">
             Student Attendance
           </h2>
 
-          <p className="text-center text-slate-600 mt-2 mb-6">
+          <p className="text-center text-brand-muted mt-2 mb-6">
             Scan the instructor’s QR code to mark your attendance
           </p>
 
@@ -121,7 +121,7 @@ const Attendance = () => {
           <div className="text-center mb-6">
             <Link
               to="/registration"
-              className="text-sm text-orange-500 hover:text-indigo-300 transition"
+              className="text-sm font-semibold text-brand-blue hover:text-brand-darkorange transition"
             >
               New student? Register here
             </Link>
@@ -131,7 +131,7 @@ const Attendance = () => {
           {!isScanning && (
             <button
               onClick={startScanning}
-              className="w-full inline-flex items-center justify-center gap-3 bg-gradient-to-r from-orange-500 to-orange-600 px-5 py-2 rounded-xl font-bold text-slate-900 shadow-xl "
+              className="w-full inline-flex items-center justify-center gap-3 bg-brand-orange hover:bg-brand-darkorange px-5 py-3 rounded-xl font-bold text-white shadow-cta transition"
             >
               📷 Start QR Scan
             </button>
@@ -142,12 +142,12 @@ const Attendance = () => {
             <div className="space-y-4">
 
               {!webcamReady && (
-                <p className="text-center text-slate-600">
+                <p className="text-center text-brand-muted">
                   Initializing camera...
                 </p>
               )}
 
-              <div className="bg-slate-100 p-3 rounded-xl">
+              <div className="bg-brand-surface border border-brand-border p-3 rounded-xl">
                 <Webcam
                   ref={webcamRef}
                   audio={false}
@@ -159,7 +159,7 @@ const Attendance = () => {
 
               <button
                 onClick={stopScanning}
-                className="w-full py-3 rounded-xl bg-red-500 hover:bg-red-600 text-slate-900 font-semibold transition"
+                className="w-full py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold transition"
               >
                 ❌ Stop Scanning
               </button>
@@ -169,7 +169,7 @@ const Attendance = () => {
 
           {/* Success Message */}
           {attendanceMarked && scannedData && (
-            <div className="mt-6 bg-green-900 border border-green-600 text-green-300 p-4 rounded-xl text-center">
+            <div className="mt-6 bg-emerald-50 border border-emerald-300 text-emerald-800 p-4 rounded-xl text-center">
 
               <p className="font-semibold">
                 ✅ Attendance marked successfully!

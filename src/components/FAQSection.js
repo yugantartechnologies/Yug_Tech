@@ -1,12 +1,11 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { ChevronDown } from "lucide-react";
 
 export default function FAQSection({
   title = "Frequently Asked Questions",
   items = [],
   schemaId = "page-faq-schema",
-  themeColor = "blue", // "blue" or "orange"
-  isLight = false,
+  isLight = true,
 }) {
   const [openIndex, setOpenIndex] = useState(null);
 
@@ -14,11 +13,14 @@ export default function FAQSection({
     setOpenIndex(openIndex === index ? null : index);
   };
 
-  const schemaData = useMemo(
-    () => ({
+  useEffect(() => {
+    const validItems = items.filter((item) => item?.question && item?.answer);
+    if (!validItems.length) return undefined;
+
+    const payload = {
       "@context": "https://schema.org",
       "@type": "FAQPage",
-      mainEntity: items.map((item) => ({
+      mainEntity: validItems.map((item) => ({
         "@type": "Question",
         name: item.question,
         acceptedAnswer: {
@@ -26,12 +28,7 @@ export default function FAQSection({
           text: item.answer,
         },
       })),
-    }),
-    [items]
-  );
-
-  useEffect(() => {
-    if (!items.length) return undefined;
+    };
 
     let faqScript = document.head.querySelector(`#${schemaId}`);
     if (!faqScript) {
@@ -40,79 +37,95 @@ export default function FAQSection({
       faqScript.id = schemaId;
       document.head.appendChild(faqScript);
     }
-    faqScript.textContent = JSON.stringify(schemaData);
+    faqScript.textContent = JSON.stringify(payload);
 
     return () => {
       const existingScript = document.head.querySelector(`#${schemaId}`);
       if (existingScript) existingScript.remove();
     };
-  }, [items, schemaData, schemaId]);
+  }, [items, schemaId]);
 
   if (!items.length) return null;
 
-  // Compute theme highlight classes
-  const highlightTextClass = themeColor === "orange" ? (isLight ? "text-orange-600" : "text-orange-400") : (isLight ? "text-sky-600" : "text-sky-400");
-  const borderHighlightClass = themeColor === "orange" 
-    ? (isLight ? "border-orange-300" : "border-orange-500/25") 
-    : (isLight ? "border-sky-300" : "border-blue-500/25");
-  const bgHighlightClass = themeColor === "orange" 
-    ? (isLight ? "bg-orange-50/60" : "bg-orange-500/5") 
-    : (isLight ? "bg-sky-50/60" : "bg-blue-50/5");
-  const shadowClass = themeColor === "orange" 
-    ? (isLight ? "shadow-md shadow-orange-500/10" : "shadow-[0_0_20px_rgba(249,115,22,0.03)]") 
-    : (isLight ? "shadow-md shadow-sky-500/10" : "shadow-[0_0_20px_rgba(56,189,248,0.03)]");
-
   return (
-    <section className={`max-w-4xl mx-3 sm:mx-auto px-4 sm:px-6 py-10 sm:py-16 rounded-2xl sm:rounded-3xl ${
-      isLight 
-        ? "bg-white border border-slate-200/90 shadow-xl shadow-slate-200/50" 
-        : "bg-slate-900/40 border border-slate-850 backdrop-blur-md shadow-2xl"
-    }`}>
-      <h2 className={`text-xl sm:text-3xl md:text-4xl font-extrabold mb-6 sm:mb-8 text-center tracking-tight ${
-        isLight ? "text-slate-900" : "text-white"
-      }`}>
+    <section
+      className={`max-w-4xl mx-auto px-4 sm:px-8 py-10 sm:py-12 rounded-[8px] border ${
+        isLight
+          ? "bg-white border-[#CDE2E7]"
+          : "bg-[#024430] border-[#066A4C] text-white"
+      }`}
+    >
+      <h2
+        className={`font-display text-2xl sm:text-3xl font-bold mb-6 sm:mb-8 text-center tracking-tight ${
+          isLight ? "text-[#024430]" : "text-[#FFE7BB]"
+        }`}
+      >
         {title}
       </h2>
-      
-      <div className="space-y-4">
+
+      <div className="space-y-3">
         {items.map((item, index) => {
           const isOpen = openIndex === index;
           return (
             <div
               key={index}
-              className={`rounded-2xl border transition-all duration-300 overflow-hidden ${
+              className={`rounded-[8px] border transition-colors duration-200 overflow-hidden ${
                 isOpen
-                  ? `${borderHighlightClass} ${bgHighlightClass} ${shadowClass}`
-                  : isLight 
-                    ? "border-slate-200/80 bg-slate-50/60 hover:border-slate-300 hover:bg-slate-100/50"
-                    : "border-slate-850 bg-slate-900/20 hover:border-slate-800"
+                  ? isLight
+                    ? "border-[#024430]/35 bg-[#E0F1F4]/60"
+                    : "border-[#AFEAE4]/40 bg-white/10"
+                  : isLight
+                    ? "border-[#CDE2E7] bg-[#F7FAFB] hover:border-[#AFEAE4]"
+                    : "border-white/15 bg-white/5 hover:border-white/25"
               }`}
             >
               <button
+                type="button"
+                id={`${schemaId}-question-${index}`}
                 onClick={() => toggleIndex(index)}
-                className="w-full flex items-center justify-between text-left p-5 sm:p-6 font-bold text-sm sm:text-base transition-colors cursor-pointer select-none focus:outline-none"
+                aria-expanded={isOpen}
+                aria-controls={`${schemaId}-panel-${index}`}
+                className="w-full flex items-center justify-between text-left p-5 min-h-[44px] font-bold text-sm sm:text-base transition-colors cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#024430]"
               >
-                <span className={isOpen ? highlightTextClass : isLight ? "text-slate-800 hover:text-slate-900" : "text-white hover:text-slate-200"}>
+                <span
+                  className={
+                    isOpen
+                      ? isLight
+                        ? "text-[#024430]"
+                        : "text-[#FFE7BB]"
+                      : isLight
+                        ? "text-[#1E2F36]"
+                        : "text-white"
+                  }
+                >
                   {item.question}
                 </span>
                 <ChevronDown
-                  className={`w-5 h-5 transition-transform duration-300 flex-shrink-0 ml-4 ${
-                    isOpen ? `${highlightTextClass} rotate-180` : isLight ? "text-slate-400" : "text-slate-400"
+                  aria-hidden="true"
+                  className={`w-5 h-5 transition-transform duration-200 flex-shrink-0 ml-4 ${
+                    isOpen
+                      ? `${isLight ? "text-[#024430]" : "text-[#FFE7BB]"} rotate-180`
+                      : isLight
+                        ? "text-[#4E6770]"
+                        : "text-white/70"
                   }`}
                 />
               </button>
-              
-              <div
-                className={`transition-all duration-300 ease-in-out overflow-hidden ${
-                  isOpen ? "max-h-[500px] opacity-100" : "max-h-0 opacity-0"
-                }`}
-              >
-                <p className={`px-6 pb-6 text-xs sm:text-sm leading-relaxed border-t pt-4 ${
-                  isLight ? "text-slate-600 border-slate-200/60" : "text-slate-350 border-slate-850/20"
-                }`}>
+
+              {isOpen && (
+                <div
+                  id={`${schemaId}-panel-${index}`}
+                  role="region"
+                  aria-labelledby={`${schemaId}-question-${index}`}
+                  className={`px-5 pb-5 pt-2 text-sm leading-relaxed border-t ${
+                    isLight
+                      ? "text-[#3D565F] border-[#CDE2E7]"
+                      : "text-slate-200 border-white/10"
+                  }`}
+                >
                   {item.answer}
-                </p>
-              </div>
+                </div>
+              )}
             </div>
           );
         })}

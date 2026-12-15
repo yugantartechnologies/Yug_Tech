@@ -1,7 +1,9 @@
 import React, { useState } from "react";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 
 export default function HomeTechStackSection() {
   const [activeTab, setActiveTab] = useState("all");
+  const reduceMotion = useReducedMotion();
 
   const categories = [
     { id: "all", label: "All Technologies" },
@@ -189,19 +191,23 @@ export default function HomeTechStackSection() {
     : technologies.filter(t => t.category === activeTab);
 
   return (
-    <section className="py-18 sm:py-24 bg-white text-slate-900 border-b border-slate-200/80">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+    <section className="py-16 sm:py-24 bg-white text-[#1E2F36] border-b border-[#CDE2E7]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-sky-100 border border-sky-200 text-sky-800 text-xs font-bold uppercase tracking-wider mb-3">
-            <span>Modern Technology Foundation</span>
+          <div className="inline-flex items-center gap-3 mb-3">
+            <span className="w-8 h-px bg-[#8EA4AC]" aria-hidden />
+            <span className="text-xs sm:text-sm font-medium text-[#4E6770]">
+              Modern Technology Foundation
+            </span>
+            <span className="w-8 h-px bg-[#8EA4AC]" aria-hidden />
           </div>
-          <h2 className="text-2xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-slate-900 leading-tight">
-            Engineered With <span className="text-sky-600">Industry-Leading Technologies</span>
+          <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-[#024430] leading-tight">
+            Engineered With Proven Industry Technologies
           </h2>
-          <p className="mt-4 text-slate-600 text-sm sm:text-base md:text-lg leading-relaxed">
-            We build on proven, modern tech stacks designed for enterprise scalability, sub-second response times, and robust security standards.
+          <p className="mt-4 text-[#4E6770] text-sm sm:text-base leading-relaxed">
+            We build on modern, battle-tested stacks designed for enterprise scalability, fast Core Web Vitals, and robust security.
           </p>
         </div>
 
@@ -210,11 +216,12 @@ export default function HomeTechStackSection() {
           {categories.map((cat) => (
             <button
               key={cat.id}
+              type="button"
               onClick={() => setActiveTab(cat.id)}
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer ${
+              className={`px-4 py-2 rounded-[6px] text-xs sm:text-sm font-bold transition-all duration-200 cursor-pointer ${
                 activeTab === cat.id
-                  ? "bg-slate-900 text-white shadow-sm font-bold"
-                  : "bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200"
+                  ? "bg-[#024430] text-[#FFE7BB] shadow-xs"
+                  : "bg-[#F7FAFB] hover:bg-[#E0F1F4] text-[#024430] border border-[#CDE2E7]"
               }`}
             >
               {cat.label}
@@ -223,32 +230,41 @@ export default function HomeTechStackSection() {
         </div>
 
         {/* Technologies Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
-          {filtered.map((tech, index) => (
-            <div
-              key={index}
-              className="bg-slate-50/70 hover:bg-white border border-slate-200/90 hover:border-sky-300 rounded-2xl p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg flex flex-col justify-between group"
-            >
-              <div className="flex items-center gap-3.5 mb-3">
-                <div className="w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center p-2.5 transition-transform duration-300 group-hover:scale-105 shrink-0 shadow-2xs">
-                  {tech.svg}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeTab}
+            initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduceMotion ? undefined : { opacity: 0, y: -8 }}
+            transition={{ duration: 0.25 }}
+            className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5"
+          >
+            {filtered.map((tech, index) => (
+              <div
+                key={tech.name || index}
+                className="bg-[#F7FAFB] hover:bg-white border border-[#CDE2E7] hover:border-[#024430]/35 rounded-[8px] p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(14,41,50,0.08)] flex flex-col justify-between group"
+              >
+                <div className="flex items-center gap-3.5 mb-3">
+                  <div className="w-12 h-12 rounded-[8px] bg-white border border-[#CDE2E7] flex items-center justify-center p-2.5 transition-transform duration-200 group-hover:scale-105 shrink-0">
+                    {tech.svg}
+                  </div>
+                  <div>
+                    <h4 className="font-display font-bold text-sm sm:text-base text-[#024430]">
+                      {tech.name}
+                    </h4>
+                    <span className="text-[11px] font-mono text-[#4E6770] uppercase tracking-wider">
+                      {tech.category}
+                    </span>
+                  </div>
                 </div>
-                <div>
-                  <h4 className="font-bold text-sm sm:text-base text-slate-900 group-hover:text-sky-600 transition-colors">
-                    {tech.name}
-                  </h4>
-                  <span className="text-[11px] font-mono text-slate-500 uppercase tracking-wider">
-                    {tech.category}
-                  </span>
-                </div>
-              </div>
 
-              <p className="text-xs text-slate-600 leading-relaxed pt-2 border-t border-slate-200/60">
-                {tech.description}
-              </p>
-            </div>
-          ))}
-        </div>
+                <p className="text-xs text-[#4E6770] leading-relaxed pt-2 border-t border-[#ECF1F2]">
+                  {tech.description}
+                </p>
+              </div>
+            ))}
+          </motion.div>
+        </AnimatePresence>
 
       </div>
     </section>

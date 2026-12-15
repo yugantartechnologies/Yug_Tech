@@ -1,223 +1,379 @@
 import React, { useState, useEffect } from "react";
-import PageHeader from "../components/PageHeader";
 import Footer from "../components/Footer";
 import Navbar from "../components/Navbar";
 import { inquiryService, INQUIRY_CATEGORIES } from "../services/inquiryService";
-import { Phone, Mail, MapPin, ExternalLink } from "lucide-react";
+import { Phone, Mail, MapPin, ExternalLink, Clock } from "lucide-react";
+import { PageHero, SectionHeader, Button } from "../components/ui";
+import { digitsOnly, validateInquiryFields } from "../utils/formValidation";
+import { trackLeadSubmission } from "../utils/tracking";
+import SITE_CONFIG from "../config/siteConfig";
+
+const EMPTY_FORM = { name: "", email: "", phone: "", message: "" };
 
 export default function Contact() {
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    message: ""
-  });
+  const [formData, setFormData] = useState(EMPTY_FORM);
+  const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
   useEffect(() => {
-    document.title = "Contact | YugAntar Technologies";
     window.scrollTo(0, 0);
   }, []);
-  
+
   const handleChange = (e) => {
     let { name, value } = e.target;
-    if (name === "phone") {
-      value = value.replace(/[^0-9]/g, "").slice(0, 10);
+    if (name === "phone") value = digitsOnly(value, 10);
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    if (errors[name]) {
+      setErrors((prev) => {
+        const next = { ...prev };
+        delete next[name];
+        return next;
+      });
     }
-    setFormData({ ...formData, [name]: value });
+    if (submitError) setSubmitError("");
   };
-
-  const [submitted, setSubmitted] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
+
+    const nextErrors = validateInquiryFields(formData);
+    if (!formData.message.trim()) {
+      nextErrors.message = "Please tell us how we can help.";
+    }
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length) return;
+
     setIsSubmitting(true);
+    setSubmitError("");
+    setSubmitted(false);
 
     const newInquiry = {
-      name: formData.name,
-      email: formData.email,
+      name: formData.name.trim(),
+      email: formData.email.trim(),
       phone: formData.phone,
-      message: formData.message,
-      status: "New"
+      message: formData.message.trim(),
+      status: "New",
     };
 
-    await inquiryService.submitInquiry(
-      INQUIRY_CATEGORIES.CONTACT.storageKey,
-      INQUIRY_CATEGORIES.CONTACT.endpoint,
-      newInquiry
-    );
-
-    setIsSubmitting(false);
-    setSubmitted(true);
+    try {
+      await inquiryService.submitInquiry(
+        INQUIRY_CATEGORIES.CONTACT.storageKey,
+        INQUIRY_CATEGORIES.CONTACT.endpoint,
+        newInquiry
+      );
+      trackLeadSubmission({
+        eventName: "contact_form_submission",
+        formName: "Contact Page Form",
+        serviceName: "General Business Inquiry",
+      });
+      setSubmitted(true);
+      setFormData(EMPTY_FORM);
+    } catch (err) {
+      setSubmitError(
+        "We couldn't send your message right now. Please try again or call us directly."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
-  return (
-    <div className="bg-slate-50 text-slate-900 min-h-screen font-sans">
-      <Navbar />
-      
-      {/* Hero Section with Animated Glow */}
-      <div className="relative pt-32 pb-16 overflow-hidden">
-        <div className="absolute top-0 left-1/4 w-96 h-96 bg-orange-500/10 blur-[120px] rounded-lg"></div>
-        <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-orange-300/10 blur-[120px] rounded-lg delay-700"></div>
-        <PageHeader 
-          title="Start a Conversation" 
-          subtitle="Whether you have a question or a project in mind, our team is ready to help." 
-        />
-      </div>
+  const inputClass = (field) =>
+    `w-full rounded-xl border bg-brand-surface px-4 py-3.5 text-sm text-brand-text placeholder:text-brand-muted outline-none transition min-h-[44px] focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/20 focus-visible:border-brand-blue focus-visible:ring-2 focus-visible:ring-brand-blue/40 ${
+      errors[field] ? "border-rose-400" : "border-brand-border"
+    }`;
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 pb-20 sm:pb-32">
-        
-        {/* Info Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 mb-12 sm:mb-24">
+  const fieldA11yProps = (field) => ({
+    id: `contact-${field}`,
+    name: field,
+    value: formData[field],
+    onChange: handleChange,
+    required: true,
+    "aria-invalid": Boolean(errors[field]),
+    "aria-describedby": errors[field] ? `contact-${field}-error` : undefined,
+  });
+
+  const renderError = (field) =>
+    errors[field] ? (
+      <p
+        id={`contact-${field}-error`}
+        role="alert"
+        className="mt-1.5 text-xs text-rose-600"
+      >
+        {errors[field]}
+      </p>
+    ) : null;
+
+  const labelClass = "block text-xs font-semibold text-brand-muted mb-1.5";
+
+  return (
+    <div className="bg-brand-surface text-brand-text min-h-screen font-sans flex flex-col">
+      <Navbar />
+
+      <PageHero
+        title="Start a Conversation"
+        subtitle="Contact"
+        description="Whether you have a question or a project in mind, our team is ready to help."
+      />
+
+      <main className="flex-grow max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16 w-full">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 mb-10 sm:mb-14">
           {[
-            { 
-              t: "Call Directly", 
-              c: (
+            {
+              title: "Call Directly",
+              content: (
                 <div className="flex flex-col gap-1">
-                  <a href="tel:9054372690" className="hover:text-orange-500 transition font-bold">+91 9054372690</a>
-                  <a href="tel:7859982605" className="hover:text-orange-500 transition font-bold">+91 7859982605</a>
+                  <a
+                    href="tel:9054372690"
+                    className="hover:text-brand-orange transition font-bold text-brand-navy"
+                  >
+                    +91 9054372690
+                  </a>
+                  <a
+                    href="tel:7859982605"
+                    className="hover:text-brand-orange transition font-bold text-brand-navy"
+                  >
+                    +91 7859982605
+                  </a>
                 </div>
-              ), 
-              i: <Phone className="w-8 h-8 text-orange-500" />, 
-              b: "hover:border-orange-500/30" 
+              ),
+              icon: Phone,
             },
-            { t: "Inquiry Support", c: "Available Mon - Sat (9 AM - 7 PM)", i: <Phone className="w-8 h-8 text-orange-500" />, b: "hover:border-orange-500/30" },
-            { t: "Work with Us", c: "info@yugantartechnologies.com", i: <Mail className="w-8 h-8 text-orange-500" />, b: "hover:border-orange-500/30" }
-          ].map((item, i) => (
-            <div key={i} className={`p-5 sm:p-8 rounded-2xl sm:rounded-[2rem] site-card ${item.b} transition-all duration-300 group`}>
-              <div className="mb-4 transition-transform duration-300 group-hover:scale-110">{item.i}</div>
-              <h3 className="text-lg sm:text-xl font-bold mb-2 text-slate-900">{item.t}</h3>
-              <p className="text-slate-600 text-sm leading-relaxed">{item.c}</p>
+            {
+              title: "Inquiry Support",
+              content: "Available Mon - Sat (9 AM - 7 PM)",
+              icon: Clock,
+            },
+            {
+              title: "Work with Us",
+              content: (
+                <a
+                  href="mailto:info@yugantartechnologies.com"
+                  className="hover:text-brand-orange transition font-semibold text-brand-navy break-all"
+                >
+                  info@yugantartechnologies.com
+                </a>
+              ),
+              icon: Mail,
+            },
+          ].map((item) => (
+            <div
+              key={item.title}
+              className="p-5 sm:p-7 rounded-2xl bg-white border border-brand-border hover:border-brand-blue/40 transition group"
+            >
+              <div className="w-11 h-11 rounded-xl bg-primary-50 border border-primary-100 text-brand-blue flex items-center justify-center mb-4 group-hover:scale-105 transition">
+                <item.icon className="w-5 h-5" />
+              </div>
+              <h3 className="font-display text-lg font-bold mb-2 text-brand-navy">
+                {item.title}
+              </h3>
+              <div className="text-brand-muted text-sm leading-relaxed">
+                {item.content}
+              </div>
             </div>
           ))}
         </div>
 
-        <div className="flex flex-col lg:flex-row gap-8 sm:gap-12">
-          
-          {/* Futuristic Form */}
-          <div className="site-card w-full lg:w-3/5 rounded-2xl sm:rounded-[3rem] p-5 sm:p-8 md:p-12 relative">
-            <h2 className="text-2xl sm:text-3xl font-bold mb-6 sm:mb-10 tracking-tight">Send us a <span className="text-orange-500 font-black">Digital Brief</span></h2>
-            
+        <div className="flex flex-col lg:flex-row gap-6 sm:gap-8">
+          <div className="w-full lg:w-3/5 rounded-2xl sm:rounded-3xl bg-white border border-brand-border p-5 sm:p-8 md:p-10 shadow-sm">
+            <SectionHeader
+              eyebrow="Inquiry"
+              title={
+                <>
+                  Send us a{" "}
+                  <span className="text-brand-orange">Digital Brief</span>
+                </>
+              }
+              align="left"
+              size="sm"
+              className="mb-6 sm:mb-8"
+            />
+
             {submitted && (
-              <div className="p-4 mb-6 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 font-semibold text-sm">
-                Thank you! Your inquiry has been submitted successfully. Our team will get back to you shortly.
+              <div
+                role="status"
+                className="p-4 mb-6 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 font-semibold text-sm"
+              >
+                Thank you! Your inquiry has been submitted successfully. Our
+                team will get back to you shortly.
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-6 sm:space-y-8">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
-                <div className="relative group">
+            {submitError && (
+              <div
+                role="alert"
+                className="p-4 mb-6 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-semibold text-sm"
+              >
+                {submitError}
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div>
+                  <label htmlFor="contact-name" className={labelClass}>
+                    Your Name
+                  </label>
                   <input
-                    type="text" name="name" value={formData.name} onChange={handleChange} required
-                    className="w-full bg-transparent border-b-2 border-slate-300 py-3 focus:border-orange-500 outline-none transition-all placeholder:text-slate-600 text-slate-900"
+                    {...fieldA11yProps("name")}
+                    type="text"
+                    className={inputClass("name")}
                     placeholder="Your Name"
+                    autoComplete="name"
                   />
+                  {renderError("name")}
                 </div>
-                <div className="relative group">
+                <div>
+                  <label htmlFor="contact-phone" className={labelClass}>
+                    Phone Number
+                  </label>
                   <input
-                    type="text" name="phone" value={formData.phone} onChange={handleChange} required
-                    className="w-full bg-transparent border-b-2 border-slate-300 py-3 focus:border-orange-500 outline-none transition-all placeholder:text-slate-600 text-slate-900"
-                    placeholder="Phone Number"
+                    {...fieldA11yProps("phone")}
+                    type="tel"
+                    className={inputClass("phone")}
+                    placeholder="10 digit number"
+                    inputMode="numeric"
+                    autoComplete="tel"
+                    maxLength={10}
                   />
+                  {renderError("phone")}
                 </div>
               </div>
 
-              <input
-                type="email" name="email" value={formData.email} onChange={handleChange} required
-                className="w-full bg-transparent border-b-2 border-slate-300 py-3 focus:border-orange-500 outline-none transition-all placeholder:text-slate-600 text-slate-900"
-                placeholder="Email Address"
-              />
+              <div>
+                <label htmlFor="contact-email" className={labelClass}>
+                  Email Address
+                </label>
+                <input
+                  {...fieldA11yProps("email")}
+                  type="email"
+                  className={inputClass("email")}
+                  placeholder="Email Address"
+                  autoComplete="email"
+                />
+                {renderError("email")}
+              </div>
 
-              <textarea
-                name="message" rows="4" value={formData.message} onChange={handleChange} required
-                className="w-full bg-transparent border-b-2 border-slate-300 py-3 focus:border-orange-500 outline-none transition-all resize-none placeholder:text-slate-600 text-slate-900"
-                placeholder="Project details or questions..."
-              />
+              <div>
+                <label htmlFor="contact-message" className={labelClass}>
+                  Message
+                </label>
+                <textarea
+                  {...fieldA11yProps("message")}
+                  rows="4"
+                  className={`${inputClass("message")} resize-none`}
+                  placeholder="Project details or questions..."
+                />
+                {renderError("message")}
+              </div>
 
-              <button
+              <Button
                 type="submit"
+                variant="primary"
+                size="lg"
                 disabled={isSubmitting}
-                className="w-full sm:w-auto group relative inline-flex items-center justify-center px-8 sm:px-10 py-3.5 sm:py-4 font-bold text-white transition-all duration-200 bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 rounded-xl shadow-lg shadow-orange-500/25 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-300 disabled:opacity-50 cursor-pointer"
+                aria-busy={isSubmitting}
+                className="w-full sm:w-auto min-h-[44px]"
               >
-                {isSubmitting ? "TRANSMITTING..." : "SEND MESSAGE"}
-                <span className="ml-2 group-hover:translate-x-1 transition-transform">→</span>
-              </button>
+                {isSubmitting ? "Sending your message..." : "Send Message"}
+              </Button>
             </form>
           </div>
 
-          {/* Official Location & Support */}
-          <div className="w-full lg:w-2/5 space-y-8">
-            {/* Official Office Address Card */}
-            <div className="rounded-2xl sm:rounded-[3rem] p-5 sm:p-8 bg-slate-900 text-white border border-slate-800 shadow-2xl flex flex-col justify-between">
-              <div>
-                <span className="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-orange-500/20 text-orange-400 border border-orange-500/30 uppercase tracking-wider font-mono inline-flex items-center gap-1.5">
+          <div className="w-full lg:w-2/5 space-y-5">
+            <div className="rounded-[12px] p-5 sm:p-8 bg-[#024430] text-white border border-[#066A4C] flex flex-col justify-between relative overflow-hidden">
+              <div className="relative">
+                <span className="px-3 py-1 rounded-[4px] text-xs font-bold bg-[#AFEAE4] text-[#024430] inline-flex items-center gap-1.5">
                   <MapPin className="w-3.5 h-3.5" />
                   Official Office Address
                 </span>
-                <h3 className="text-2xl font-bold mt-4 mb-3 text-white">Visit Our Headquarters</h3>
-                <p className="text-slate-200 text-base font-semibold leading-relaxed">
-                  A-604, Sanskrit Galleria, Near Hanuman Temple, Rangoli Ice Cream, Gurukul Road, Memnagar, Ahmedabad - 380052
+                <h2 className="font-display text-2xl font-bold mt-4 mb-3 text-[#FFE7BB]">
+                  Visit Our Memnagar, Gurukul Road Office
+                </h2>
+                <p className="text-slate-200 text-sm sm:text-base font-semibold leading-relaxed">
+                  {SITE_CONFIG.address.fullDisplay}
                 </p>
-                <p className="text-slate-400 text-xs mt-3 leading-relaxed">
-                  Connect with our team for in-person project meetings, software consultations, and course enrollments.
+                <p className="text-slate-300 text-xs mt-3 leading-relaxed">
+                  Our office has relocated from Vijay Cross Road to Gurukul Road,
+                  Memnagar. Connect with our team for SEO, digital marketing,
+                  website development, CRM, and ERP software consultations across{" "}
+                  {SITE_CONFIG.serviceAreas.join(", ")}.
                 </p>
               </div>
 
-              <div className="mt-6 flex flex-col sm:flex-row gap-3">
+              <div className="relative mt-6 flex flex-col gap-3">
                 <a
-                  href="https://maps.google.com/?q=Sanskrit+Galleria+Gurukul+Road+Memnagar+Ahmedabad+380052"
+                  href={SITE_CONFIG.address.mapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-1 inline-flex items-center justify-center gap-2 bg-gradient-to-r from-blue-600 to-sky-600 hover:from-blue-700 hover:to-sky-700 text-white font-bold py-3.5 px-5 rounded-2xl shadow-lg shadow-blue-500/20 transition text-sm"
+                  className="inline-flex items-center justify-center gap-2 bg-[#FFE7BB] hover:bg-white text-[#024430] font-bold py-3.5 px-5 rounded-xl transition text-sm min-h-[48px] shadow-xs"
                 >
                   <MapPin className="w-4 h-4" />
                   Get Directions
-                  <ExternalLink className="w-3.5 h-3.5 ml-0.5" />
+                  <ExternalLink className="w-3.5 h-3.5" />
                 </a>
-
-                <a
-                  href="tel:9054372690"
-                  className="inline-flex items-center justify-center gap-1.5 bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold py-3.5 px-4 rounded-2xl shadow-lg shadow-orange-500/20 hover:shadow-orange-500/35 transition text-xs whitespace-nowrap"
-                >
-                  <Phone className="w-3.5 h-3.5" />
-                  +91 9054372690
-                </a>
-                <a
-                  href="tel:7859982605"
-                  className="inline-flex items-center justify-center gap-1.5 bg-gradient-to-r from-sky-600 to-blue-600 text-white font-bold py-3.5 px-4 rounded-2xl shadow-lg shadow-blue-500/20 hover:shadow-blue-500/35 transition text-xs whitespace-nowrap"
-                >
-                  <Phone className="w-3.5 h-3.5" />
-                  +91 7859982605
-                </a>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <a
+                    href="tel:9054372690"
+                    className="inline-flex items-center justify-center gap-1.5 bg-white/15 hover:bg-white/25 border border-white/25 text-white font-bold py-3 px-4 rounded-xl transition text-xs min-h-[44px]"
+                  >
+                    <Phone className="w-3.5 h-3.5 text-[#AFEAE4]" />
+                    +91 9054372690
+                  </a>
+                  <a
+                    href="tel:7859982605"
+                    className="inline-flex items-center justify-center gap-1.5 bg-white/10 hover:bg-white/20 border border-white/25 text-white font-bold py-3 px-4 rounded-xl transition text-xs min-h-[44px]"
+                  >
+                    <Phone className="w-3.5 h-3.5 text-[#AFEAE4]" />
+                    +91 7859982605
+                  </a>
+                </div>
               </div>
             </div>
 
-            {/* Availability */}
-            <div className="bg-gradient-to-br from-secondary-500/10 to-primary-500/10 p-10 rounded-[3rem] border border-white/5">
-              <h3 className="text-2xl font-bold mb-6 italic">Support Hours</h3>
-              <div className="space-y-4">
+            <div className="bg-white p-6 sm:p-8 rounded-2xl sm:rounded-3xl border border-brand-border">
+              <h3 className="font-display text-xl font-bold mb-5 text-brand-navy">
+                Support Hours
+              </h3>
+              <div className="space-y-3">
                 {[
                   { d: "Weekdays", t: "09:00 - 19:00" },
                   { d: "Saturday", t: "09:00 - 17:00" },
-                  { d: "Sunday", t: "Emergency Only", c: "text-orange-500" }
-                ].map((row, i) => (
-                  <div key={i} className="flex justify-between items-center border-b border-white/5 pb-2">
-                    <span className="text-slate-600">{row.d}</span>
-                    <span className={`font-mono font-bold ${row.c || 'text-slate-900'}`}>{row.t}</span>
+                  { d: "Sunday", t: "Emergency Only", highlight: true },
+                ].map((row) => (
+                  <div
+                    key={row.d}
+                    className="flex justify-between items-center border-b border-brand-border pb-2 last:border-0"
+                  >
+                    <span className="text-brand-muted text-sm">{row.d}</span>
+                    <span
+                      className={`font-mono font-bold text-sm ${
+                        row.highlight ? "text-brand-orange" : "text-brand-navy"
+                      }`}
+                    >
+                      {row.t}
+                    </span>
                   </div>
                 ))}
               </div>
-              <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <a href="tel:+919054372690" className="text-center py-3 rounded-xl bg-slate-100 border border-slate-300 hover:bg-slate-200 transition-all font-bold tracking-wider text-xs uppercase text-orange-600">
+              <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <a
+                  href="tel:+919054372690"
+                  className="text-center py-3 rounded-xl bg-brand-surface border border-brand-border hover:border-brand-orange/40 transition font-bold tracking-wider text-xs uppercase text-brand-orange min-h-[44px] flex items-center justify-center"
+                >
                   Call: 9054372690
                 </a>
-                <a href="tel:+917859982605" className="text-center py-3 rounded-xl bg-slate-100 border border-slate-300 hover:bg-slate-200 transition-all font-bold tracking-wider text-xs uppercase text-sky-600">
+                <a
+                  href="tel:+917859982605"
+                  className="text-center py-3 rounded-xl bg-brand-surface border border-brand-border hover:border-brand-blue/40 transition font-bold tracking-wider text-xs uppercase text-brand-blue min-h-[44px] flex items-center justify-center"
+                >
                   Call: 7859982605
                 </a>
               </div>
             </div>
           </div>
-
         </div>
       </main>
       <Footer />

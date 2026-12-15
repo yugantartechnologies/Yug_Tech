@@ -2,60 +2,19 @@ import BASE_URL, { fetchFast } from '../BASEURL';
 
 const STORAGE_KEY = 'yug_students';
 
-const SEED_STUDENTS = [
-  {
-    _id: "std_seed1",
-    id: "std_seed1",
-    name: "Aakash Varma",
-    email: "aakash.varma@gmail.com",
-    mobile: "9879012345",
-    rollNo: "101",
-    type: "Student",
-    course: "Full Stack Development (MERN)",
-    collegeName: "L.D. College of Engineering",
-    currentSemester: "7th",
-    passingYear: "2026",
-    cgpa: "8.4",
-    mode: "Offline Classroom",
-    internshipType: "Full-Stack Development",
-    internshipDuration: "6 Months",
-    preferredStartDate: "2026-12-01",
-    address: { city: "Ahmedabad", state: "Gujarat" },
-    createdAt: new Date(Date.now() - 86400000 * 5).toISOString()
-  },
-  {
-    _id: "std_seed2",
-    id: "std_seed2",
-    name: "Bhavna Trivedi",
-    email: "bhavna.t@gmail.com",
-    mobile: "9823456711",
-    rollNo: "102",
-    type: "Intern",
-    course: "Python & Data Science",
-    collegeName: "Nirma University",
-    currentSemester: "8th",
-    passingYear: "2026",
-    cgpa: "8.9",
-    mode: "Hybrid",
-    internshipType: "AI & Machine Learning",
-    internshipDuration: "6 Months",
-    preferredStartDate: "2026-11-25",
-    address: { city: "Gandhinagar", state: "Gujarat" },
-    createdAt: new Date(Date.now() - 86400000 * 12).toISOString()
-  }
-];
+const isSampleStudent = (s) => {
+  const id = String(s?._id || s?.id || '');
+  return id.startsWith('std_seed');
+};
 
 const getLocal = () => {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(SEED_STUDENTS));
-      return SEED_STUDENTS;
-    }
+    if (!raw) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) && parsed.length > 0 ? parsed : SEED_STUDENTS;
+    return Array.isArray(parsed) ? parsed.filter((s) => !isSampleStudent(s)) : [];
   } catch (e) {
-    return SEED_STUDENTS;
+    return [];
   }
 };
 
@@ -70,49 +29,49 @@ const setLocal = (data) => {
 const studentsAPI = {
   getAll: async () => {
     const local = getLocal();
-    let remote = [];
+    let remote = null;
     try {
       const response = await fetchFast(`${BASE_URL}/api/students`, {}, 2500);
       if (response.ok) {
-        remote = await response.json();
+        const json = await response.json();
+        if (Array.isArray(json)) {
+          remote = json.filter((s) => !isSampleStudent(s));
+        }
       }
     } catch (e) {}
 
-    const map = new Map();
-    [...remote, ...local].forEach((s) => {
-      const k = s._id || s.id || s.email;
-      if (!map.has(k)) map.set(k, s);
-    });
-
-    const merged = Array.from(map.values());
-    setLocal(merged);
-    return merged;
+    const list = remote !== null ? remote : local;
+    setLocal(list);
+    return list;
   },
 
   create: async (studentData) => {
+    const id = `std_${Date.now()}`;
     const newStudent = {
-      _id: `std_${Date.now()}`,
-      id: `std_${Date.now()}`,
+      _id: id,
+      id,
       ...studentData,
       createdAt: new Date().toISOString()
     };
-
-    const local = getLocal();
-    local.unshift(newStudent);
-    setLocal(local);
 
     try {
       const response = await fetchFast(`${BASE_URL}/api/students`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(newStudent),
+        body: JSON.stringify(newStudent)
       }, 3000);
       if (response.ok) {
         const saved = await response.json();
+        const local = getLocal();
+        local.unshift(saved);
+        setLocal(local);
         return saved;
       }
     } catch (e) {}
 
+    const local = getLocal();
+    local.unshift(newStudent);
+    setLocal(local);
     return newStudent;
   },
 
@@ -125,7 +84,7 @@ const studentsAPI = {
       const response = await fetchFast(`${BASE_URL}/api/students/${id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(studentData),
+        body: JSON.stringify(studentData)
       }, 2500);
       if (response.ok) {
         return await response.json();
@@ -142,12 +101,12 @@ const studentsAPI = {
 
     try {
       await fetchFast(`${BASE_URL}/api/students/${id}`, {
-        method: 'DELETE',
+        method: 'DELETE'
       }, 2500);
     } catch (e) {}
 
     return { success: true };
-  },
+  }
 };
 
 export { studentsAPI };

@@ -1,807 +1,833 @@
-import React, { useEffect, useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import AdminSidebar from './AdminSidebar';
-import AdminLogin from './AdminLogin';
-import { inquiryService, INQUIRY_CATEGORIES, subscribeToInquiries } from '../services/inquiryService';
-import { 
-  getCurrentAdmin, 
-  hasPermission, 
-  logoutAdmin, 
-  AUTH_EVENT_NAME 
-} from './adminAuth';
-import { 
-  BookOpen, Briefcase, MessageSquare, PhoneCall, Award, ArrowRight, Activity, 
-  CalendarCheck, Search, RefreshCw, User, Phone, Mail, Clock, Eye, Trash2, 
-  Download, PlusCircle, CheckCircle, Crown
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  Activity,
+  Award,
+  BookOpen,
+  Briefcase,
+  CalendarCheck,
+  Download,
+  ExternalLink,
+  Eye,
+  Inbox,
+  Mail,
+  MessageCircle,
+  MessageSquare,
+  Phone,
+  PhoneCall,
+  RefreshCw,
+  Search,
+  Trash2,
+  User,
+  X,
 } from 'lucide-react';
+import AdminLayout from './AdminLayout';
+import InquiryDetailModal from './InquiryDetailModal';
+import {
+  DEFAULT_STATUS_OPTIONS,
+  formatAdminDate,
+  getCategoryPillClass,
+  getInquiryTopic,
+  getStatusBadgeClass,
+  getWhatsAppUrl,
+  isInProgressStatus,
+  isNewStatus,
+  isResolvedStatus,
+} from './adminTheme';
+import { getCurrentAdmin, hasPermission } from './adminAuth';
+import {
+  INQUIRY_CATEGORIES,
+  inquiryService,
+  subscribeToInquiries,
+} from '../services/inquiryService';
 
-const AdminDashboard = () => {
-  const navigate = useNavigate();
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [adminState, setAdminState] = useState(getCurrentAdmin());
+const resolveCategoryEntry = (item) => {
+  switch (item?._type) {
+    case 'Course':
+      return INQUIRY_CATEGORIES.COURSE;
+    case 'Contact':
+      return INQUIRY_CATEGORIES.CONTACT;
+    case 'Service':
+      return INQUIRY_CATEGORIES.SERVICE;
+    case 'Free Consult':
+      return INQUIRY_CATEGORIES.FREE_CONSULT;
+    case 'Team Consult':
+      return INQUIRY_CATEGORIES.TEAM_CONSULT;
+    case 'Internship':
+    default:
+      return INQUIRY_CATEGORIES.INTERNSHIP;
+  }
+};
+
+export default function AdminDashboard() {
+  const [adminState] = useState(() => getCurrentAdmin());
+  const [allInquiries, setAllInquiries] = useState([]);
   const [counts, setCounts] = useState({
-    courseInquiries: 0,
-    generalInquiries: 0,
-    serviceInquiries: 0,
-    freeConsultations: 0,
-    teamConsultations: 0,
-    internships: 0
+    total: 0,
+    course: 0,
+    contact: 0,
+    service: 0,
+    freeConsult: 0,
+    teamConsult: 0,
+    internship: 0,
   });
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [lastSyncedAt, setLastSyncedAt] = useState(null);
+  const [activeTab, setActiveTab] = useState('All');
+  const [statusFilter, setStatusFilter] = useState('All');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [toastMsg, setToastMsg] = useState('');
+  const [selectedItem, setSelectedItem] = useState(null);
 
-  const [inquiriesFeed, setInquiriesFeed] = useState([]);
-  const [activeTab, setActiveTab] = useState("all");
-  const [searchTerm, setSearchTerm] = useState("");
-  const [isLoading, setIsLoading] = useState(true);
-  const [isRefreshing, setIsRefreshing] = useState(false);
-  const [actionNotice, setActionNotice] = useState("");
-
-  const showToast = (msg) => {
-    setActionNotice(msg);
-    setTimeout(() => setActionNotice(""), 3500);
-  };
-
-  useEffect(() => {
-    const current = getCurrentAdmin();
-    setAdminState(current);
-
-    const handleAuth = () => setAdminState(getCurrentAdmin());
-    window.addEventListener(AUTH_EVENT_NAME, handleAuth);
-    return () => window.removeEventListener(AUTH_EVENT_NAME, handleAuth);
+  const showToast = useCallback((msg) => {
+    setToastMsg(msg);
+    setTimeout(() => setToastMsg(''), 3500);
   }, []);
 
-  const loadDashboardData = async () => {
-    setIsRefreshing(true);
-
+  const fetchAllData = useCallback(async () => {
+    setIsSyncing(true);
     try {
-      const [courses, generals, services, freeConsults, teamConsults, internships] = await Promise.all([
-        inquiryService.fetchCategory(
-          INQUIRY_CATEGORIES.COURSE.storageKey,
-          INQUIRY_CATEGORIES.COURSE.endpoint,
-          INQUIRY_CATEGORIES.COURSE.typeLabel,
-          INQUIRY_CATEGORIES.COURSE.badgeColor,
-          INQUIRY_CATEGORIES.COURSE.linkPath
-        ),
-        inquiryService.fetchCategory(
-          INQUIRY_CATEGORIES.CONTACT.storageKey,
-          INQUIRY_CATEGORIES.CONTACT.endpoint,
-          INQUIRY_CATEGORIES.CONTACT.typeLabel,
-          INQUIRY_CATEGORIES.CONTACT.badgeColor,
-          INQUIRY_CATEGORIES.CONTACT.linkPath
-        ),
-        inquiryService.fetchCategory(
-          INQUIRY_CATEGORIES.SERVICE.storageKey,
-          INQUIRY_CATEGORIES.SERVICE.endpoint,
-          INQUIRY_CATEGORIES.SERVICE.typeLabel,
-          INQUIRY_CATEGORIES.SERVICE.badgeColor,
-          INQUIRY_CATEGORIES.SERVICE.linkPath
-        ),
-        inquiryService.fetchCategory(
-          INQUIRY_CATEGORIES.FREE_CONSULT.storageKey,
-          INQUIRY_CATEGORIES.FREE_CONSULT.endpoint,
-          INQUIRY_CATEGORIES.FREE_CONSULT.typeLabel,
-          INQUIRY_CATEGORIES.FREE_CONSULT.badgeColor,
-          INQUIRY_CATEGORIES.FREE_CONSULT.linkPath
-        ),
-        inquiryService.fetchCategory(
-          INQUIRY_CATEGORIES.TEAM_CONSULT.storageKey,
-          INQUIRY_CATEGORIES.TEAM_CONSULT.endpoint,
-          INQUIRY_CATEGORIES.TEAM_CONSULT.typeLabel,
-          INQUIRY_CATEGORIES.TEAM_CONSULT.badgeColor,
-          INQUIRY_CATEGORIES.TEAM_CONSULT.linkPath
-        ),
-        inquiryService.fetchCategory(
-          INQUIRY_CATEGORIES.INTERNSHIP.storageKey,
-          INQUIRY_CATEGORIES.INTERNSHIP.endpoint,
-          INQUIRY_CATEGORIES.INTERNSHIP.typeLabel,
-          INQUIRY_CATEGORIES.INTERNSHIP.badgeColor,
-          INQUIRY_CATEGORIES.INTERNSHIP.linkPath
-        )
-      ]);
+      const [courses, contacts, services, freeConsults, teamConsults, internships] =
+        await Promise.all([
+          inquiryService.fetchCategory(
+            INQUIRY_CATEGORIES.COURSE.storageKey,
+            INQUIRY_CATEGORIES.COURSE.endpoint,
+            INQUIRY_CATEGORIES.COURSE.typeLabel,
+            INQUIRY_CATEGORIES.COURSE.badgeColor,
+            INQUIRY_CATEGORIES.COURSE.linkPath
+          ),
+          inquiryService.fetchCategory(
+            INQUIRY_CATEGORIES.CONTACT.storageKey,
+            INQUIRY_CATEGORIES.CONTACT.endpoint,
+            INQUIRY_CATEGORIES.CONTACT.typeLabel,
+            INQUIRY_CATEGORIES.CONTACT.badgeColor,
+            INQUIRY_CATEGORIES.CONTACT.linkPath
+          ),
+          inquiryService.fetchCategory(
+            INQUIRY_CATEGORIES.SERVICE.storageKey,
+            INQUIRY_CATEGORIES.SERVICE.endpoint,
+            INQUIRY_CATEGORIES.SERVICE.typeLabel,
+            INQUIRY_CATEGORIES.SERVICE.badgeColor,
+            INQUIRY_CATEGORIES.SERVICE.linkPath
+          ),
+          inquiryService.fetchCategory(
+            INQUIRY_CATEGORIES.FREE_CONSULT.storageKey,
+            INQUIRY_CATEGORIES.FREE_CONSULT.endpoint,
+            INQUIRY_CATEGORIES.FREE_CONSULT.typeLabel,
+            INQUIRY_CATEGORIES.FREE_CONSULT.badgeColor,
+            INQUIRY_CATEGORIES.FREE_CONSULT.linkPath
+          ),
+          inquiryService.fetchCategory(
+            INQUIRY_CATEGORIES.TEAM_CONSULT.storageKey,
+            INQUIRY_CATEGORIES.TEAM_CONSULT.endpoint,
+            INQUIRY_CATEGORIES.TEAM_CONSULT.typeLabel,
+            INQUIRY_CATEGORIES.TEAM_CONSULT.badgeColor,
+            INQUIRY_CATEGORIES.TEAM_CONSULT.linkPath
+          ),
+          inquiryService.fetchCategory(
+            INQUIRY_CATEGORIES.INTERNSHIP.storageKey,
+            INQUIRY_CATEGORIES.INTERNSHIP.endpoint,
+            INQUIRY_CATEGORIES.INTERNSHIP.typeLabel,
+            INQUIRY_CATEGORIES.INTERNSHIP.badgeColor,
+            INQUIRY_CATEGORIES.INTERNSHIP.linkPath
+          ),
+        ]);
 
-      setCounts({
-        courseInquiries: courses.length,
-        generalInquiries: generals.length,
-        serviceInquiries: services.length,
-        freeConsultations: freeConsults.length,
-        teamConsultations: teamConsults.length,
-        internships: internships.length
-      });
-
-      const merged = [
-        ...courses,
-        ...generals,
+      const combined = [
         ...services,
         ...freeConsults,
         ...teamConsults,
-        ...internships
-      ];
-
-      merged.sort((a, b) => {
+        ...contacts,
+        ...courses,
+        ...internships,
+      ].sort((a, b) => {
         const timeA = new Date(a.createdAt || a.submittedAt || 0).getTime();
         const timeB = new Date(b.createdAt || b.submittedAt || 0).getTime();
         return timeB - timeA;
       });
 
-      setInquiriesFeed(merged);
-    } catch (err) {
-      console.error("Error loading dashboard data:", err);
+      setAllInquiries(combined);
+      setCounts({
+        total: combined.length,
+        course: courses.length,
+        contact: contacts.length,
+        service: services.length,
+        freeConsult: freeConsults.length,
+        teamConsult: teamConsults.length,
+        internship: internships.length,
+      });
+      setLastSyncedAt(new Date());
     } finally {
-      setIsLoading(false);
-      setIsRefreshing(false);
+      setIsSyncing(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    loadDashboardData();
-    const unsubscribe = subscribeToInquiries(() => {
-      loadDashboardData();
-    });
-
-    const interval = setInterval(loadDashboardData, 5000);
-
+    fetchAllData();
+    const unsubscribe = subscribeToInquiries(() => fetchAllData());
+    const interval = setInterval(fetchAllData, 8000);
     return () => {
       unsubscribe();
       clearInterval(interval);
     };
-  }, []);
+  }, [fetchAllData]);
 
-  const handleLogout = () => {
-    if (window.confirm("Are you sure you want to log out of the admin panel?")) {
-      logoutAdmin();
-      navigate('/admin/login');
+  const handleStatusChange = async (item, newStatus) => {
+    if (!hasPermission('canEditInquiries')) {
+      alert('Your role does not have permission to edit statuses.');
+      return;
     }
+
+    const cat = resolveCategoryEntry(item);
+    const id = item._id || item.id;
+    await inquiryService.updateStatus(cat.storageKey, cat.endpoint, id, newStatus);
+
+    setAllInquiries((prev) =>
+      prev.map((row) =>
+        (row._id || row.id) === id && row._type === item._type
+          ? { ...row, status: newStatus }
+          : row
+      )
+    );
+    setSelectedItem((prev) =>
+      prev && (prev._id || prev.id) === id && prev._type === item._type
+        ? { ...prev, status: newStatus }
+        : prev
+    );
+    showToast(`Status updated to ${newStatus}`);
   };
 
   const handleDeleteInquiry = async (item) => {
     if (!hasPermission('canDeleteInquiries')) {
-      alert(`Your current role (${adminState?.roleDefinition?.name || 'Admin'}) does not have permission to delete inquiries.`);
+      alert('Your role does not have permission to delete inquiries.');
       return;
     }
 
-    if (!window.confirm(`Are you sure you want to delete inquiry from ${item.name || 'this client'}?`)) return;
-
-    const recordId = item._id || item.id;
-    let endpoint = "";
-    let storageKey = "";
-
-    switch (item._type) {
-      case "Course":
-        endpoint = INQUIRY_CATEGORIES.COURSE.endpoint;
-        storageKey = INQUIRY_CATEGORIES.COURSE.storageKey;
-        break;
-      case "Service":
-        endpoint = INQUIRY_CATEGORIES.SERVICE.endpoint;
-        storageKey = INQUIRY_CATEGORIES.SERVICE.storageKey;
-        break;
-      case "Contact":
-        endpoint = INQUIRY_CATEGORIES.CONTACT.endpoint;
-        storageKey = INQUIRY_CATEGORIES.CONTACT.storageKey;
-        break;
-      case "Free Consult":
-        endpoint = INQUIRY_CATEGORIES.FREE_CONSULT.endpoint;
-        storageKey = INQUIRY_CATEGORIES.FREE_CONSULT.storageKey;
-        break;
-      case "Team Consult":
-        endpoint = INQUIRY_CATEGORIES.TEAM_CONSULT.endpoint;
-        storageKey = INQUIRY_CATEGORIES.TEAM_CONSULT.storageKey;
-        break;
-      case "Internship":
-        endpoint = INQUIRY_CATEGORIES.INTERNSHIP.endpoint;
-        storageKey = INQUIRY_CATEGORIES.INTERNSHIP.storageKey;
-        break;
-      default:
-        break;
-    }
-
-    if (storageKey) {
-      await inquiryService.deleteInquiry(storageKey, endpoint, recordId);
-      setInquiriesFeed((prev) => prev.filter((x) => (x._id || x.id) !== recordId));
-      showToast("Inquiry deleted successfully!");
-      loadDashboardData();
-    }
-  };
-
-  const handleStatusChange = async (item, newStatus) => {
-    if (!hasPermission('canEditInquiries')) {
-      alert(`Your current role (${adminState?.roleDefinition?.name || 'Admin'}) does not have permission to update inquiry status.`);
+    if (
+      !window.confirm(
+        `Delete inquiry from ${item.name || 'this user'}? This cannot be undone.`
+      )
+    ) {
       return;
     }
 
-    const recordId = item._id || item.id;
-    let endpoint = "";
-    let storageKey = "";
+    const cat = resolveCategoryEntry(item);
+    const id = item._id || item.id;
+    await inquiryService.deleteInquiry(cat.storageKey, cat.endpoint, id);
 
-    switch (item._type) {
-      case "Course":
-        endpoint = INQUIRY_CATEGORIES.COURSE.endpoint;
-        storageKey = INQUIRY_CATEGORIES.COURSE.storageKey;
-        break;
-      case "Service":
-        endpoint = INQUIRY_CATEGORIES.SERVICE.endpoint;
-        storageKey = INQUIRY_CATEGORIES.SERVICE.storageKey;
-        break;
-      case "Contact":
-        endpoint = INQUIRY_CATEGORIES.CONTACT.endpoint;
-        storageKey = INQUIRY_CATEGORIES.CONTACT.storageKey;
-        break;
-      case "Free Consult":
-        endpoint = INQUIRY_CATEGORIES.FREE_CONSULT.endpoint;
-        storageKey = INQUIRY_CATEGORIES.FREE_CONSULT.storageKey;
-        break;
-      case "Team Consult":
-        endpoint = INQUIRY_CATEGORIES.TEAM_CONSULT.endpoint;
-        storageKey = INQUIRY_CATEGORIES.TEAM_CONSULT.storageKey;
-        break;
-      case "Internship":
-        endpoint = INQUIRY_CATEGORIES.INTERNSHIP.endpoint;
-        storageKey = INQUIRY_CATEGORIES.INTERNSHIP.storageKey;
-        break;
-      default:
-        break;
-    }
-
-    if (storageKey) {
-      await inquiryService.updateStatus(storageKey, endpoint, recordId, newStatus);
-      showToast(`Updated status to "${newStatus}"!`);
-      loadDashboardData();
-    }
+    setAllInquiries((prev) =>
+      prev.filter((row) => !((row._id || row.id) === id && row._type === item._type))
+    );
+    setSelectedItem((prev) =>
+      prev && (prev._id || prev.id) === id && prev._type === item._type ? null : prev
+    );
+    showToast('Inquiry deleted permanently');
+    fetchAllData();
   };
 
-  const handleSimulateInquiry = async (typeKey = 'COURSE') => {
-    const newInq = await inquiryService.simulateTestInquiry(typeKey);
-    showToast(`Test ${typeKey} inquiry generated for ${newInq.name}!`);
-    loadDashboardData();
-  };
+  const filteredInquiries = useMemo(() => {
+    return allInquiries.filter((item) => {
+      const matchesTab = activeTab === 'All' || item._type === activeTab;
+      if (!matchesTab) return false;
+
+      const currentStatus = item.status || 'New';
+      if (statusFilter !== 'All' && currentStatus !== statusFilter) return false;
+
+      if (!searchTerm.trim()) return true;
+      const term = searchTerm.toLowerCase().trim();
+      const topic = getInquiryTopic(item).toLowerCase();
+      return (
+        (item.name && item.name.toLowerCase().includes(term)) ||
+        (item.email && item.email.toLowerCase().includes(term)) ||
+        (item.phone && item.phone.toLowerCase().includes(term)) ||
+        (item.businessName && item.businessName.toLowerCase().includes(term)) ||
+        topic.includes(term) ||
+        (item.message && item.message.toLowerCase().includes(term))
+      );
+    });
+  }, [allInquiries, activeTab, statusFilter, searchTerm]);
 
   const handleExportAll = () => {
     if (!hasPermission('canExportData')) {
-      alert(`Your current role (${adminState?.roleDefinition?.name || 'Admin'}) does not have export rights.`);
+      alert('Please sign in as Admin to export data.');
       return;
     }
-    inquiryService.exportToCSV(inquiriesFeed, `yugantar_inquiries_${new Date().toISOString().slice(0, 10)}.csv`);
+    inquiryService.exportToCSV(filteredInquiries, 'yugantar_all_inquiries.csv');
   };
 
-  const statCards = [
+  const newLeadCount = allInquiries.filter((i) => isNewStatus(i.status)).length;
+  const inProgressCount = allInquiries.filter((i) => isInProgressStatus(i.status)).length;
+  const resolvedCount = allInquiries.filter((i) => isResolvedStatus(i.status)).length;
+
+  const newCountByType = (typeLabel) =>
+    allInquiries.filter((i) => i._type === typeLabel && isNewStatus(i.status)).length;
+
+  const channelCards = [
     {
-      title: "Course Inquiries",
-      count: counts.courseInquiries,
-      path: "/admin/course-inquiries",
-      type: "Course",
-      icon: <BookOpen className="w-5 h-5 text-emerald-600" />,
-      bg: "bg-emerald-50 border border-emerald-200/70",
-      textColor: "text-slate-900",
-      description: "Student registrations & course demo requests."
+      label: 'Service Requests',
+      typeLabel: 'Service',
+      count: counts.service,
+      icon: Briefcase,
+      link: '/admin/service-inquiries',
     },
     {
-      title: "General Inquiries",
-      count: counts.generalInquiries,
-      path: "/admin/general-inquiries",
-      type: "Contact",
-      icon: <MessageSquare className="w-5 h-5 text-orange-600" />,
-      bg: "bg-orange-50 border border-orange-200/70",
-      textColor: "text-slate-900",
-      description: "Direct messages from the Contact Us form."
+      label: 'Free Consultations',
+      typeLabel: 'Free Consult',
+      count: counts.freeConsult,
+      icon: CalendarCheck,
+      link: '/admin/free-consultations',
     },
     {
-      title: "Service Inquiries",
-      count: counts.serviceInquiries,
-      path: "/admin/service-inquiries",
-      type: "Service",
-      icon: <Briefcase className="w-5 h-5 text-indigo-600" />,
-      bg: "bg-indigo-50 border border-indigo-200/70",
-      textColor: "text-slate-900",
-      description: "IT Solution bookings & client quotes."
+      label: 'Team Callbacks',
+      typeLabel: 'Team Consult',
+      count: counts.teamConsult,
+      icon: PhoneCall,
+      link: '/admin/team-consultations',
     },
     {
-      title: "Free Consultations",
-      count: counts.freeConsultations,
-      path: "/admin/free-consultations",
-      type: "Free Consult",
-      icon: <CalendarCheck className="w-5 h-5 text-blue-600" />,
-      bg: "bg-blue-50 border border-blue-200/70",
-      textColor: "text-slate-900",
-      description: "Book Free Consultation strategy requests."
+      label: 'General Contact',
+      typeLabel: 'Contact',
+      count: counts.contact,
+      icon: MessageSquare,
+      link: '/admin/general-inquiries',
     },
     {
-      title: "Team Consultations",
-      count: counts.teamConsultations,
-      path: "/admin/team-consultations",
-      type: "Team Consult",
-      icon: <PhoneCall className="w-5 h-5 text-cyan-600" />,
-      bg: "bg-cyan-50 border border-cyan-200/70",
-      textColor: "text-slate-900",
-      description: "Talk-to-Team callback consultation requests."
+      label: 'Course Leads',
+      typeLabel: 'Course',
+      count: counts.course,
+      icon: BookOpen,
+      link: '/admin/course-inquiries',
     },
     {
-      title: "Internship Applications",
-      count: counts.internships,
-      path: "/admin/internships",
-      type: "Internship",
-      icon: <Award className="w-5 h-5 text-purple-600" />,
-      bg: "bg-purple-50 border border-purple-200/70",
-      textColor: "text-slate-900",
-      description: "Student career internship applications."
-    }
+      label: 'Internships',
+      typeLabel: 'Internship',
+      count: counts.internship,
+      icon: Award,
+      link: '/admin/internships',
+    },
   ];
 
-  const totalInquiries = Object.values(counts).reduce((a, b) => a + b, 0);
-
-  // Filter feed by active tab and search query
-  const filteredFeed = inquiriesFeed.filter((item) => {
-    if (activeTab !== "all" && item._type !== activeTab) {
-      return false;
-    }
-    if (!searchTerm) return true;
-    const term = searchTerm.toLowerCase();
-    return (
-      (item.name && item.name.toLowerCase().includes(term)) ||
-      (item.email && item.email.toLowerCase().includes(term)) ||
-      (item.phone && item.phone.toLowerCase().includes(term)) ||
-      (item._detail && item._detail.toLowerCase().includes(term)) ||
-      (item._type && item._type.toLowerCase().includes(term)) ||
-      (item.status && item.status.toLowerCase().includes(term))
-    );
-  });
-
-  if (!adminState?.isLoggedIn) {
-    return <AdminLogin onLoginSuccess={() => setAdminState(getCurrentAdmin())} />;
-  }
+  const categoryTabs = [
+    { key: 'All', label: 'All Channels', count: counts.total },
+    { key: 'Service', label: 'Services', count: counts.service },
+    { key: 'Free Consult', label: 'Free Consults', count: counts.freeConsult },
+    { key: 'Team Consult', label: 'Callbacks', count: counts.teamConsult },
+    { key: 'Contact', label: 'General', count: counts.contact },
+    { key: 'Course', label: 'Courses', count: counts.course },
+    { key: 'Internship', label: 'Internships', count: counts.internship },
+  ];
 
   return (
-    <div className="min-h-screen bg-slate-100/70 text-slate-800 flex font-sans">
-      <AdminSidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} onLogout={handleLogout} />
+    <AdminLayout
+      title="Control Center"
+      toastMsg={toastMsg}
+      sidebarCounts={counts}
+    >
+      {/* Top Workspace Header */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
+        <div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+              Admin Control Center
+            </h1>
+            <span className="inline-flex items-center gap-1.5 text-[11px] px-2.5 py-1 rounded-full bg-[#E0F1F4] text-[#024430] border border-[#024430]/15 font-bold">
+              <Activity className="w-3.5 h-3.5" />
+              <span>Real-Time Sync</span>
+            </span>
+          </div>
+          <p className="text-xs sm:text-sm text-slate-500 mt-1">
+            Signed in as{' '}
+            <span className="font-semibold text-slate-800">
+              {adminState?.name || 'Admin'}
+            </span>
+            {lastSyncedAt && (
+              <span className="text-slate-400">
+                {' '}
+                · Last synced at{' '}
+                {lastSyncedAt.toLocaleTimeString('en-IN', {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                  second: '2-digit',
+                })}
+              </span>
+            )}
+          </p>
+        </div>
 
-      {/* Main Content Area */}
-      <div className="flex-1 p-4 md:p-8 overflow-x-hidden">
-        {/* Mobile menu trigger */}
-        <div className="md:hidden mb-4 flex items-center justify-between">
+        <div className="flex flex-wrap items-center gap-2.5">
           <button
-            onClick={() => setSidebarOpen(true)}
-            className="bg-white border border-slate-300 text-slate-800 px-3 py-1.5 rounded-lg shadow-2xs text-xs font-semibold"
+            type="button"
+            onClick={handleExportAll}
+            className="min-h-[42px] bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 px-4 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition shadow-2xs cursor-pointer"
           >
-            ☰ Menu
+            <Download className="w-3.5 h-3.5 text-[#024430]" />
+            <span>Export CSV</span>
           </button>
 
-          <span className={`px-2.5 py-0.5 rounded text-[10px] font-bold border ${adminState?.roleDefinition?.badgeColor || 'border-blue-300 text-blue-700 bg-blue-50'}`}>
-            {adminState?.roleDefinition?.badge || 'Admin'}
+          <button
+            type="button"
+            onClick={fetchAllData}
+            disabled={isSyncing}
+            className="min-h-[42px] bg-[#024430] hover:bg-[#013324] text-white px-4 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition shadow-2xs cursor-pointer disabled:opacity-70"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
+            <span>{isSyncing ? 'Syncing...' : 'Sync Now'}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Executive KPI Summary Strip */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 mb-6">
+        <div className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-2xs">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            Total Website Inquiries
           </span>
+          <p className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1.5">
+            {counts.total}
+          </p>
+          <p className="text-[11px] text-slate-500 mt-1">Across 6 lead channels</p>
         </div>
 
-        {/* Global Access & Supreme Banner */}
-        <div className="mb-6 p-4 rounded-2xl bg-white border border-slate-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center text-lg shrink-0">
-              {adminState?.roleDefinition?.icon || '👑'}
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-slate-900 font-bold text-sm">
-                  Logged in as {adminState?.user?.name || 'Super Admin'}
-                </span>
-                <span className={`px-2 py-0.2 rounded text-[10px] font-bold border ${adminState?.roleDefinition?.badgeColor || 'border-amber-300 text-amber-700 bg-amber-50'}`}>
-                  {adminState?.roleDefinition?.badge || 'Supreme Super Admin'}
+        <div className="bg-white border border-[#024430]/20 rounded-2xl p-4 sm:p-5 shadow-2xs">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-[#024430]">
+            New / Action Needed
+          </span>
+          <p className="text-2xl sm:text-3xl font-extrabold text-[#024430] mt-1.5">
+            {newLeadCount}
+          </p>
+          <p className="text-[11px] text-slate-500 mt-1">Awaiting initial follow-up</p>
+        </div>
+
+        <div className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-2xs">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-amber-700">
+            In Progress
+          </span>
+          <p className="text-2xl sm:text-3xl font-extrabold text-amber-600 mt-1.5">
+            {inProgressCount}
+          </p>
+          <p className="text-[11px] text-slate-500 mt-1">
+            Contacted, reviewed or scheduled
+          </p>
+        </div>
+
+        <div className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-2xs">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
+            Completed / Resolved
+          </span>
+          <p className="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1.5">
+            {resolvedCount}
+          </p>
+          <p className="text-[11px] text-slate-500 mt-1">Closed with outcome</p>
+        </div>
+      </div>
+
+      {/* Lead Channel Quick Breakdown Cards */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-7">
+        {channelCards.map((card) => {
+          const Icon = card.icon;
+          const pendingNew = newCountByType(card.typeLabel);
+          return (
+            <Link
+              key={card.label}
+              to={card.link}
+              className="group bg-white border border-slate-200/90 hover:border-[#024430]/35 rounded-2xl p-3.5 transition shadow-2xs hover:shadow-sm flex flex-col justify-between gap-2.5"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="w-9 h-9 rounded-xl bg-[#E0F1F4] text-[#024430] flex items-center justify-center shrink-0">
+                  <Icon className="w-4 h-4" />
+                </div>
+                <ExternalLink className="w-3.5 h-3.5 text-slate-300 group-hover:text-[#024430] transition" />
+              </div>
+
+              <div>
+                <div className="flex items-baseline justify-between gap-1">
+                  <span className="text-xl font-extrabold text-slate-900">
+                    {card.count}
+                  </span>
+                  {pendingNew > 0 && (
+                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-[#E0F1F4] text-[#024430]">
+                      {pendingNew} new
+                    </span>
+                  )}
+                </div>
+                <span className="text-xs font-semibold text-slate-600 group-hover:text-slate-900 block mt-0.5 truncate">
+                  {card.label}
                 </span>
               </div>
+            </Link>
+          );
+        })}
+      </div>
+
+      {/* Unified Inquiries Table Section */}
+      <section className="bg-white border border-slate-200/90 rounded-2xl shadow-2xs overflow-hidden">
+        <div className="p-4 sm:p-5 border-b border-slate-100 space-y-4">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <h2 className="text-base sm:text-lg font-bold text-slate-900">
+                Unified Inquiries Stream
+              </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                Executive Access Active. Full capabilities enabled across online inquiry management.
+                Showing {filteredInquiries.length} of {allInquiries.length} total
+                submissions
               </p>
+            </div>
+
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+              <select
+                aria-label="Filter by status"
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                className="min-h-[40px] bg-slate-50 border border-slate-300 text-slate-700 rounded-xl px-3 py-2 text-xs font-semibold outline-none focus:border-[#024430] cursor-pointer"
+              >
+                <option value="All">All Statuses</option>
+                {DEFAULT_STATUS_OPTIONS.map((st) => (
+                  <option key={st} value={st}>
+                    {st}
+                  </option>
+                ))}
+              </select>
+
+              <div className="relative w-full sm:w-72">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  placeholder="Search name, phone, service..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-full min-h-[40px] bg-slate-50 border border-slate-300 text-slate-900 placeholder:text-slate-400 pl-10 pr-9 py-2 rounded-xl text-xs outline-none focus:border-[#024430] focus:bg-white focus:ring-2 focus:ring-[#E0F1F4] transition"
+                />
+                {searchTerm && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchTerm('')}
+                    aria-label="Clear search"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-slate-400 hover:text-slate-700 cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <Link
-              to="/admin/roles"
-              className="bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-300 px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition shadow-2xs"
-            >
-              <Crown className="w-3.5 h-3.5 text-amber-500" />
-              <span>Roles & Permissions</span>
-            </Link>
+          {/* Channel Filter Tabs */}
+          <div className="flex flex-wrap gap-1.5">
+            {categoryTabs.map((tab) => {
+              const active = activeTab === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => setActiveTab(tab.key)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer inline-flex items-center gap-1.5 ${
+                    active
+                      ? 'bg-[#024430] text-white'
+                      : 'bg-slate-100/80 text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+                  }`}
+                >
+                  <span>{tab.label}</span>
+                  <span
+                    className={`text-[10px] px-1.5 py-0.2 rounded font-mono ${
+                      active ? 'bg-white/20 text-white' : 'bg-white text-slate-600'
+                    }`}
+                  >
+                    {tab.count}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        {actionNotice && (
-          <div className="mb-6 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2 animate-fade-in shadow-2xs">
-            <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
-            <span>{actionNotice}</span>
-          </div>
-        )}
-
-        {/* Header Bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-7">
-          <div>
-            <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900 flex items-center gap-3">
-              <span>Admin Control Center</span>
-              <span className="text-xs font-mono px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-300 flex items-center gap-1.5 font-bold">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
-                Live Sync Active
-              </span>
-            </h1>
-            <p className="text-slate-500 text-sm mt-1">
-              Yugantar Technologies — Real-Time Online Inquiries & Operations Hub.
+        {filteredInquiries.length === 0 ? (
+          <div className="p-12 text-center text-slate-500">
+            <Inbox className="w-11 h-11 text-slate-300 mx-auto mb-3" />
+            <p className="text-base font-bold text-slate-800">
+              No Matching Inquiries Found
+            </p>
+            <p className="text-xs text-slate-500 mt-1">
+              {allInquiries.length === 0
+                ? 'New leads submitted via website forms will appear here automatically.'
+                : 'Try adjusting your active channel, status filter, or search term.'}
             </p>
           </div>
+        ) : (
+          <>
+            {/* Desktop Table */}
+            <div className="hidden lg:block overflow-x-auto">
+              <table className="min-w-full divide-y divide-slate-100">
+                <thead className="bg-slate-50">
+                  <tr>
+                    <th className="px-5 py-3.5 text-left text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                      Channel
+                    </th>
+                    <th className="px-5 py-3.5 text-left text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                      Visitor / Client
+                    </th>
+                    <th className="px-5 py-3.5 text-left text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                      Contact Info
+                    </th>
+                    <th className="px-5 py-3.5 text-left text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                      Topic & Summary
+                    </th>
+                    <th className="px-5 py-3.5 text-left text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                      Status
+                    </th>
+                    <th className="px-5 py-3.5 text-right text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 bg-white">
+                  {filteredInquiries.map((item, idx) => {
+                    const id = item._id || item.id || idx;
+                    const topic = getInquiryTopic(item);
+                    const waHref = getWhatsAppUrl(item.phone);
+                    const currentStatus = item.status || 'New';
 
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-            {/* Quick Test Inquiry Simulator */}
-            <button
-              onClick={() => handleSimulateInquiry('COURSE')}
-              className="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition shadow-2xs cursor-pointer"
-              title="Create a test inquiry to verify live sync"
-            >
-              <PlusCircle className="w-3.5 h-3.5 text-blue-600" />
-              <span>+ Simulate Inquiry</span>
-            </button>
+                    return (
+                      <tr
+                        key={`${item._type}_${id}`}
+                        className="hover:bg-slate-50/70 transition-colors"
+                      >
+                        <td className="px-5 py-4 align-top">
+                          <span
+                            className={`inline-block px-2.5 py-1 text-[11px] font-bold rounded-lg border ${getCategoryPillClass(
+                              item._type
+                            )}`}
+                          >
+                            {item._type}
+                          </span>
+                          <span className="text-[11px] text-slate-400 block mt-1">
+                            {formatAdminDate(item.createdAt || item.submittedAt)}
+                          </span>
+                        </td>
 
-            {/* Export CSV */}
-            <button
-              onClick={handleExportAll}
-              className="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition shadow-2xs cursor-pointer"
-              title="Export all inquiries to CSV"
-            >
-              <Download className="w-3.5 h-3.5 text-blue-600" />
-              <span>Export CSV</span>
-            </button>
+                        <td className="px-5 py-4 align-top">
+                          <div className="font-bold text-sm text-slate-900 flex items-center gap-1.5">
+                            <User className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                            <span>{item.name || 'Visitor'}</span>
+                          </div>
+                          {item.businessName && item.businessName !== 'N/A' && (
+                            <span className="text-xs text-slate-500 block ml-5 mt-0.5">
+                              {item.businessName}
+                            </span>
+                          )}
+                        </td>
 
-            {/* Refresh */}
-            <button
-              onClick={loadDashboardData}
-              disabled={isRefreshing}
-              className="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition shadow-2xs cursor-pointer"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 text-blue-600 ${isRefreshing ? 'animate-spin' : ''}`} />
-              <span>Refresh</span>
-            </button>
-
-            {/* Total Badge */}
-            <div className="flex items-center gap-2.5 bg-white border border-slate-200/90 px-3.5 py-1.5 rounded-xl shadow-2xs">
-              <Activity className="w-4 h-4 text-emerald-600" />
-              <div>
-                <p className="text-[9px] text-slate-400 font-mono uppercase tracking-wider font-bold">Total Inquiries</p>
-                <p className="text-base font-bold text-slate-900 leading-none mt-0.5">{isLoading ? "..." : totalInquiries}</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Stats Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">
-          {statCards.map((card, idx) => (
-            <Link
-              key={idx}
-              to={card.path}
-              className="bg-white border border-slate-200/90 p-5 rounded-2xl shadow-xs hover:shadow-md transition-all group flex flex-col justify-between"
-            >
-              <div>
-                <div className="flex items-center justify-between mb-3">
-                  <div className={`p-2.5 rounded-xl ${card.bg}`}>
-                    {card.icon}
-                  </div>
-                  <span className="text-3xl font-black text-slate-900">
-                    {isLoading ? "..." : card.count}
-                  </span>
-                </div>
-                <h3 className="text-base font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
-                  {card.title}
-                </h3>
-                <p className="text-slate-500 text-xs mt-1 leading-relaxed">
-                  {card.description}
-                </p>
-              </div>
-
-              <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-blue-600 group-hover:text-blue-700 transition-colors">
-                <span>View All Inquiries</span>
-                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-              </div>
-            </Link>
-          ))}
-        </div>
-
-        {/* LIVE INQUIRIES STREAM FEED SECTION */}
-        <div className="bg-white border border-slate-200/90 rounded-2xl p-5 md:p-6 shadow-xs">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-                <h2 className="text-lg md:text-xl font-bold text-slate-900">Live Online Inquiries Feed</h2>
-              </div>
-              <p className="text-xs text-slate-500 mt-1">
-                Real-time submissions from Courses, IT Services, Free Consultations, and Contact forms.
-              </p>
-            </div>
-
-            {/* Search Input */}
-            <div className="relative w-full md:w-80">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="text"
-                placeholder="Search by name, email, phone, course..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-300 text-slate-900 placeholder:text-slate-400 pl-10 pr-4 py-2 rounded-xl text-xs outline-none focus:border-blue-600 focus:bg-white focus:ring-2 focus:ring-blue-100 transition shadow-2xs"
-              />
-            </div>
-          </div>
-
-          {/* Filter Tabs */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-3 mb-4 scrollbar-thin">
-            {[
-              { id: "all", label: `All Inquiries (${totalInquiries})` },
-              { id: "Course", label: `Courses (${counts.courseInquiries})` },
-              { id: "Service", label: `Services (${counts.serviceInquiries})` },
-              { id: "Free Consult", label: `Free Consultations (${counts.freeConsultations})` },
-              { id: "Team Consult", label: `Team Calls (${counts.teamConsultations})` },
-              { id: "Internship", label: `Internships (${counts.internships})` },
-              { id: "Contact", label: `Contact Us (${counts.generalInquiries})` }
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
-                  activeTab === tab.id
-                    ? "bg-blue-600 text-white shadow-xs font-bold"
-                    : "bg-slate-50 text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200/80"
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-
-          {/* Inquiries Table */}
-          {filteredFeed.length === 0 ? (
-            <div className="text-center py-12 border border-dashed border-slate-200 rounded-xl bg-slate-50/50">
-              <MessageSquare className="w-10 h-10 text-slate-400 mx-auto mb-2" />
-              <p className="text-sm font-semibold text-slate-700">No Inquiries Found</p>
-              <p className="text-xs text-slate-500 mt-1">Any new submissions from the website will appear here in real time.</p>
-              <button
-                onClick={() => handleSimulateInquiry('COURSE')}
-                className="mt-4 inline-flex items-center gap-1.5 text-xs bg-blue-600 hover:bg-blue-700 text-white font-bold px-3.5 py-2 rounded-xl transition shadow-xs cursor-pointer"
-              >
-                <PlusCircle className="w-3.5 h-3.5" />
-                <span>Simulate Sample Inquiry</span>
-              </button>
-            </div>
-          ) : (
-            <>
-              {/* Desktop & Tablet Table View */}
-              <div className="hidden sm:block border border-slate-200 rounded-xl overflow-hidden">
-                <table className="w-full min-w-[700px] text-left text-xs border-collapse">
-                  <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50 text-slate-600 uppercase tracking-wider font-bold">
-                      <th className="py-3 px-4">Inquirer</th>
-                      <th className="py-3 px-4">Contact</th>
-                      <th className="py-3 px-4">Type & Details</th>
-                      <th className="py-3 px-4">Status</th>
-                      <th className="py-3 px-4">Date / Time</th>
-                      <th className="py-3 px-4 text-right">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100 font-medium">
-                    {filteredFeed.map((item, index) => {
-                      const idKey = item._id || item.id || index;
-                      const dateVal = item.createdAt || item.submittedAt;
-                      const formattedDate = dateVal ? new Date(dateVal).toLocaleString("en-IN", {
-                        day: "numeric",
-                        month: "short",
-                        year: "numeric",
-                        hour: "2-digit",
-                        minute: "2-digit"
-                      }) : "Recent";
-
-                      return (
-                        <tr key={idKey} className="hover:bg-slate-50/70 transition-colors">
-                          <td className="py-3 px-4 text-slate-900 font-semibold">
-                            <div className="flex items-center gap-2">
-                              <User className="w-3.5 h-3.5 text-slate-400" />
-                              <span className="font-bold">{item.name || "Anonymous"}</span>
-                            </div>
-                            {item.businessName && item.businessName !== "N/A" && (
-                              <span className="text-[11px] text-slate-500 block ml-5">
-                                {item.businessName}
-                              </span>
-                            )}
-                          </td>
-
-                          <td className="py-3 px-4 text-slate-700">
-                            <div className="flex items-center gap-2">
-                              {item.phone && (
-                                <a href={`tel:${item.phone}`} className="flex items-center gap-1.5 text-blue-600 hover:underline font-semibold">
+                        <td className="px-5 py-4 align-top">
+                          <div className="space-y-1">
+                            {item.phone && (
+                              <div className="flex items-center gap-1.5">
+                                <a
+                                  href={`tel:${item.phone}`}
+                                  className="inline-flex items-center gap-1 text-xs font-bold text-[#024430] hover:underline"
+                                >
                                   <Phone className="w-3 h-3" />
                                   <span>{item.phone}</span>
                                 </a>
-                              )}
-                              {item.phone && (
-                                <a
-                                  href={`https://wa.me/91${item.phone.replace(/[^0-9]/g, "")}`}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-300 hover:bg-emerald-100 transition flex items-center gap-1 font-bold"
-                                  title="Chat on WhatsApp"
-                                >
-                                  <span>💬 WA</span>
-                                </a>
-                              )}
-                            </div>
+                                {waHref && (
+                                  <a
+                                    href={waHref}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded bg-[#E0F1F4] text-[#024430] border border-[#024430]/15 font-bold hover:bg-[#d2eaee]"
+                                    title="Open in WhatsApp"
+                                  >
+                                    <MessageCircle className="w-2.5 h-2.5" />
+                                    <span>WA</span>
+                                  </a>
+                                )}
+                              </div>
+                            )}
                             {item.email && (
-                              <a href={`mailto:${item.email}`} className="flex items-center gap-1.5 text-slate-500 hover:text-slate-800 mt-0.5 text-[11px]">
-                                <Mail className="w-3 h-3" />
-                                <span className="truncate max-w-[180px]">{item.email}</span>
+                              <a
+                                href={`mailto:${item.email}`}
+                                className="flex items-center gap-1 text-xs text-slate-500 hover:text-slate-900 break-all"
+                              >
+                                <Mail className="w-3 h-3 shrink-0" />
+                                <span>{item.email}</span>
                               </a>
                             )}
-                          </td>
-
-                          <td className="py-3 px-4">
-                            <span className="inline-block px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
-                              {item._type}
-                            </span>
-                            <p className="text-slate-600 text-xs mt-1 max-w-[240px] truncate" title={item._detail}>
-                              {item._detail}
-                            </p>
-                          </td>
-
-                          <td className="py-3 px-4">
-                            <select
-                              value={item.status || "New"}
-                              onChange={(e) => handleStatusChange(item, e.target.value)}
-                              className="bg-slate-50 border border-slate-300 text-slate-800 rounded-lg px-2 py-1 text-[11px] font-semibold outline-none focus:border-blue-600 focus:bg-white cursor-pointer shadow-2xs"
-                            >
-                              <option value="New">🟢 New</option>
-                              <option value="In Review">🟡 In Review</option>
-                              <option value="Contacted">🔵 Contacted</option>
-                              <option value="Scheduled">🟣 Scheduled</option>
-                              <option value="Resolved">✅ Resolved</option>
-                              <option value="Closed">⚪ Closed</option>
-                            </select>
-                          </td>
-
-                          <td className="py-3 px-4 text-slate-500 whitespace-nowrap">
-                            <div className="flex items-center gap-1.5">
-                              <Clock className="w-3 h-3 text-slate-400" />
-                              <span>{formattedDate}</span>
-                            </div>
-                          </td>
-
-                          <td className="py-3 px-4 text-right">
-                            <div className="flex items-center justify-end gap-1.5">
-                              <Link
-                                to={item._linkPath}
-                                className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition"
-                                title="Open Full Section"
-                              >
-                                <Eye className="w-3 h-3 text-blue-600" />
-                                <span>View</span>
-                              </Link>
-
-                              {hasPermission('canDeleteInquiries') && (
-                                <button
-                                  onClick={() => handleDeleteInquiry(item)}
-                                  className="p-1.5 rounded-lg bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 transition cursor-pointer"
-                                  title="Delete Record"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" />
-                                </button>
-                              )}
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-
-              {/* Mobile Dedicated Cards View */}
-              <div className="sm:hidden space-y-3">
-                {filteredFeed.map((item, index) => {
-                  const idKey = item._id || item.id || index;
-                  const dateVal = item.createdAt || item.submittedAt;
-                  const formattedDate = dateVal ? new Date(dateVal).toLocaleString("en-IN", {
-                    day: "numeric",
-                    month: "short",
-                    hour: "2-digit",
-                    minute: "2-digit"
-                  }) : "Recent";
-
-                  return (
-                    <div
-                      key={idKey}
-                      className="bg-slate-50/70 border border-slate-200 rounded-xl p-4 space-y-3 shadow-2xs"
-                    >
-                      <div className="flex items-start justify-between gap-2 border-b border-slate-200 pb-2.5">
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <User className="w-3.5 h-3.5 text-blue-600" />
-                            <h4 className="font-bold text-slate-900 text-sm">{item.name || "Anonymous"}</h4>
                           </div>
-                          {item.businessName && item.businessName !== "N/A" && (
-                            <p className="text-[11px] text-slate-500 ml-5">{item.businessName}</p>
-                          )}
-                        </div>
+                        </td>
 
-                        <span className="inline-block px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                        <td className="px-5 py-4 align-top max-w-xs">
+                          <p className="text-xs font-bold text-slate-800 truncate">
+                            {topic}
+                          </p>
+                          <p className="text-xs text-slate-500 mt-0.5 line-clamp-2 leading-relaxed">
+                            {item.message || item._detail || 'No message notes'}
+                          </p>
+                        </td>
+
+                        <td className="px-5 py-4 align-top">
+                          <select
+                            value={currentStatus}
+                            onChange={(e) => handleStatusChange(item, e.target.value)}
+                            className={`px-2.5 py-1.5 rounded-lg text-xs font-bold border outline-none cursor-pointer transition ${getStatusBadgeClass(
+                              currentStatus
+                            )}`}
+                          >
+                            {DEFAULT_STATUS_OPTIONS.map((st) => (
+                              <option
+                                key={st}
+                                value={st}
+                                className="bg-white text-slate-900"
+                              >
+                                {st}
+                              </option>
+                            ))}
+                          </select>
+                        </td>
+
+                        <td className="px-5 py-4 align-top text-right">
+                          <div className="inline-flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => setSelectedItem(item)}
+                              className="p-2 rounded-lg bg-slate-100 hover:bg-[#E0F1F4] text-slate-700 hover:text-[#024430] border border-slate-200 transition cursor-pointer"
+                              title="View Full Inquiry"
+                            >
+                              <Eye className="w-4 h-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteInquiry(item)}
+                              className="p-2 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 transition cursor-pointer"
+                              title="Delete Inquiry"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Mobile & Tablet Cards */}
+            <div className="lg:hidden divide-y divide-slate-100">
+              {filteredInquiries.map((item, idx) => {
+                const id = item._id || item.id || idx;
+                const topic = getInquiryTopic(item);
+                const waHref = getWhatsAppUrl(item.phone);
+                const currentStatus = item.status || 'New';
+
+                return (
+                  <div key={`${item._type}_${id}`} className="p-4 space-y-3">
+                    <div className="flex justify-between items-start gap-2.5">
+                      <div className="min-w-0">
+                        <span
+                          className={`inline-block px-2 py-0.5 text-[10px] font-bold rounded border mb-1 ${getCategoryPillClass(
+                            item._type
+                          )}`}
+                        >
                           {item._type}
                         </span>
+                        <h3 className="font-bold text-slate-900 text-sm truncate">
+                          {item.name || 'Visitor'}
+                        </h3>
+                        <p className="text-xs font-semibold text-[#024430] truncate">
+                          {topic}
+                        </p>
                       </div>
 
-                      <div className="bg-white rounded-lg p-2.5 border border-slate-200">
-                        <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Inquiry Detail</p>
-                        <p className="text-xs text-slate-700 mt-0.5 break-words font-medium">{item._detail}</p>
-                      </div>
+                      <select
+                        value={currentStatus}
+                        onChange={(e) => handleStatusChange(item, e.target.value)}
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border outline-none cursor-pointer shrink-0 ${getStatusBadgeClass(
+                          currentStatus
+                        )}`}
+                      >
+                        {DEFAULT_STATUS_OPTIONS.map((st) => (
+                          <option
+                            key={st}
+                            value={st}
+                            className="bg-white text-slate-900"
+                          >
+                            {st}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
 
-                      <div className="flex items-center justify-between gap-2 text-xs">
-                        <span className="text-[11px] text-slate-500">Status:</span>
-                        <select
-                          value={item.status || "New"}
-                          onChange={(e) => handleStatusChange(item, e.target.value)}
-                          className="bg-white border border-slate-300 text-slate-800 rounded px-2 py-0.5 text-xs font-semibold outline-none"
+                    <p className="text-xs text-slate-600 line-clamp-2">
+                      {item.message || item._detail || 'No message notes'}
+                    </p>
+
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      {item.phone && (
+                        <a
+                          href={`tel:${item.phone}`}
+                          className="inline-flex items-center gap-1 font-bold text-[#024430]"
                         >
-                          <option value="New">🟢 New</option>
-                          <option value="In Review">🟡 In Review</option>
-                          <option value="Contacted">🔵 Contacted</option>
-                          <option value="Scheduled">🟣 Scheduled</option>
-                          <option value="Resolved">✅ Resolved</option>
-                        </select>
-                      </div>
+                          <Phone className="w-3.5 h-3.5" />
+                          <span>{item.phone}</span>
+                        </a>
+                      )}
+                      {waHref && (
+                        <a
+                          href={waHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded bg-[#E0F1F4] text-[#024430] font-bold"
+                        >
+                          <MessageCircle className="w-3 h-3" />
+                          <span>WhatsApp</span>
+                        </a>
+                      )}
+                      {item.email && (
+                        <a
+                          href={`mailto:${item.email}`}
+                          className="inline-flex items-center gap-1 text-slate-500 truncate max-w-full"
+                        >
+                          <Mail className="w-3 h-3 shrink-0" />
+                          <span className="truncate">{item.email}</span>
+                        </a>
+                      )}
+                    </div>
 
-                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
-                        <div className="flex items-center gap-2">
-                          {item.phone && (
-                            <a
-                              href={`tel:${item.phone}`}
-                              className="px-2.5 py-1 rounded bg-blue-50 text-blue-700 border border-blue-200 font-semibold inline-flex items-center gap-1"
-                            >
-                              <Phone className="w-3 h-3" />
-                              <span>{item.phone}</span>
-                            </a>
-                          )}
-                          {item.phone && (
-                            <a
-                              href={`https://wa.me/91${item.phone.replace(/[^0-9]/g, "")}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="px-2 py-1 rounded bg-emerald-50 text-emerald-700 border border-emerald-300 font-semibold inline-flex items-center gap-1"
-                            >
-                              <span>💬 WA</span>
-                            </a>
-                          )}
-                        </div>
-
-                        <span className="text-[11px] text-slate-400 flex items-center gap-1">
-                          <Clock className="w-3 h-3 text-slate-400" />
-                          {formattedDate}
-                        </span>
-                      </div>
-
-                      <div className="flex items-center justify-between pt-2 border-t border-slate-200">
-                        <Link
-                          to={item._linkPath}
-                          className="text-xs text-blue-600 hover:text-blue-700 font-semibold inline-flex items-center gap-1"
+                    <div className="flex items-center justify-between pt-2 border-t border-slate-100">
+                      <span className="text-[11px] text-slate-400">
+                        {formatAdminDate(item.createdAt || item.submittedAt)}
+                      </span>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedItem(item)}
+                          className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[#E0F1F4] text-[#024430] text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
                         >
                           <Eye className="w-3.5 h-3.5" />
-                          <span>Open Full Feed →</span>
-                        </Link>
-
-                        {hasPermission('canDeleteInquiries') && (
-                          <button
-                            onClick={() => handleDeleteInquiry(item)}
-                            className="px-2.5 py-1 rounded text-xs bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 transition inline-flex items-center gap-1 cursor-pointer"
-                          >
-                            <Trash2 className="w-3 h-3" />
-                            <span>Delete</span>
-                          </button>
-                        )}
+                          <span>View</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteInquiry(item)}
+                          className="min-h-[36px] px-3 py-1.5 rounded-lg bg-red-50 text-red-600 border border-red-200 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>Delete</span>
+                        </button>
                       </div>
                     </div>
-                  );
-                })}
-              </div>
-            </>
-          )}
-        </div>
+                  </div>
+                );
+              })}
+            </div>
+          </>
+        )}
+      </section>
 
-      </div>
-    </div>
+      <InquiryDetailModal
+        item={selectedItem}
+        onClose={() => setSelectedItem(null)}
+        onStatusChange={handleStatusChange}
+        onDelete={handleDeleteInquiry}
+      />
+    </AdminLayout>
   );
-};
-
-export default AdminDashboard;
+}
