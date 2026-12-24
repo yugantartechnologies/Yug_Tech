@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: yugantar-technologies
+    runtime: node
+    plan: starter
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 24
+      - key: SITE_URL
+        value: https://www.yugantartechnologies.com
+      - key: DB_PATH
+        value: /data/yugantar.db
+      - key: UPLOAD_DIR
+        value: /data/uploads
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        value: admin@yugantartechnologies.com
+      - key: ADMIN_PASSWORD
+        sync: false
+    disk:
+      name: yugantar-data
+      mountPath: /data
+      sizeGB: 2

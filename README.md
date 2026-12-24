@@ -1,84 +1,38 @@
-# YugAntar Technologies Website
+# Yugantar Technologies — Official Website & Admin Platform
 
-Modern React web application for YugAntar Technologies, including company pages, course pages, inquiry forms, and admin dashboards.
-
-## Tech Stack
-
-- React (Create React App)
-- Tailwind CSS
-- Framer Motion
-- React Router
-
-## Run Locally
-
-1. Install dependencies:
-   - `npm install`
-2. Start development server:
-   - `npm start`
-3. Open:
-   - `http://localhost:3000`
-
-## Build for Production
-
-- `npm run build`
+Redesigned full-stack digital agency, software development, and IT training website built with **React + TypeScript + Tailwind CSS + Express + persistent SQLite (`node:sqlite`)**.
 
 ## Key Features
+- **Public Website**: Editorial deep-navy & crisp-white design system inspired by modern agency standards (zero fake stats, zero fake testimonials, zero fake clients, zero Email Marketing).
+- **12 Dedicated Service Pages** (`/services/:slug`) with SEO metadata, features, benefits, FAQs, and live backend inquiry forms.
+- **Courses & Internship Programs** (`/courses`, `/courses/:slug`, `/internship`) with structured online application and inquiry capture saved directly to the database.
+- **Blog / Insights** (`/blog`, `/blog/:slug`) with CMS management.
+- **Complete Admin Panel** (`/admin`): Dashboard (live DB counts), Inquiry Management (search, filters, follow-up dates, notes, status pipeline, CSV export), Services CRUD, Courses CRUD, Internship Applications & Domains, Clients CRUD (logo uploads for Bright Start Foundation Center & EuroKids Preschool), Blog CRUD, Website Content CMS (Hero, Intro, About, Contact, Footer, Socials, FAQs, Projects, Testimonials, Legal, Analytics/GSC), SEO Manager, and RBAC Admin Users.
+- **SEO & Performance**: Dynamic `/sitemap.xml`, `/robots.txt`, server-side meta/OG/canonical injection for SPA routes, JSON-LD LocalBusiness/Service/Course schema, lazy loading, and GA4/GTM conversion tracking hooks.
 
-- Marketing pages for services, courses, internship, and contact
-- Course/service/internship inquiry forms
-- Student registration and attendance API integration
-- Admin pages for viewing inquiries and applications
+## Local Development
+```bash
+npm install
+cp .env.example .env   # Already created locally
+npm run dev
+```
+- Frontend dev server: `http://localhost:5173`
+- Backend API server: `http://localhost:5000`
+- Admin Panel: `http://localhost:5173/admin`
 
-## API Configuration
+## Default Admin Login (Change Immediately!)
+- Email: `admin@yugantartechnologies.com` (configurable via `ADMIN_EMAIL`)
+- Password: `Yugantar@Admin2026` (from local `.env` / `ADMIN_PASSWORD`)
 
-Base URL is configured in `src/BASEURL.js`:
+## Production Build & Render Deployment
+Included `render.yaml` and `.node-version` (`24`). Attach a Persistent Disk mounted at `/data` on Render so SQLite (`DB_PATH=/data/yugantar.db`) and uploaded media (`UPLOAD_DIR=/data/uploads`) persist across redeploys.
 
-- Production: `https://yugantar.onrender.com`
-- Local (commented): `http://localhost:5000`
+```bash
+npm run build
+npm start
+```
 
-## Recent Fixes
-
-- Corrected text casing in testimonials (`YugAntar` branding consistency).
-- Improved network failure handling in:
-  - `src/services/studentsAPI.js`
-  - `src/services/attendanceAPI.js`
-  - `src/pages/Contact.js`
-- Replaced old duplicated/default README content with this project-specific documentation.
-
-## SEO and Indexing Fixes (Latest)
-
-The following 3 SEO issues were identified and fixed:
-
-1. Google bot sometimes cannot read full route content and metadata.
-2. Slow indexing of important pages.
-3. Lower ranking potential due to incomplete crawl and metadata signals.
-
-### What Was Fixed
-
-- Added complete SEO defaults in `public/index.html`:
-  - Optimized `<title>`, `<meta name="description">`, `<meta name="keywords">`
-  - `<link rel="canonical">`, `<meta name="robots">`, `<meta name="author">`
-  - Open Graph tags (`og:title`, `og:description`, `og:image`, `og:url`, `og:type`)
-- Added structured data in `public/index.html`:
-  - `LocalBusiness` schema with `makesOffer`
-  - Course schemas for:
-    - MERN Stack Development Course
-    - UI/UX Design Course
-    - Digital Marketing Course
-  - Breadcrumb schema (`Home > Courses > MERN Stack Development Course`)
-- Activated dynamic route-level metadata by mounting `MetaTags` in `src/App.js`.
-- Expanded `public/sitemap.xml` to include all major course and content URLs for faster discovery.
-- Kept `public/robots.txt` with sitemap reference:
-  - `Sitemap: https://www.yugantartechnologies.com/sitemap.xml`
-
-### Why This Improves SEO
-
-- Better crawler readability for both homepage defaults and route-level metadata.
-- Faster URL discovery through a richer sitemap.
-- Stronger relevance signals via schema markup and social metadata.
-
-### Production Recommendation
-
-For best SEO performance on a React SPA, add pre-rendering or SSR in future (for example, static pre-rendered HTML per route). This further improves bot readability and indexing speed.
-
-
+## Notes on Client-Supplied Assets & Unverified Data
+- **Bright Start Foundation Center** (`An Udhgamverse Preschool`, 2 branches) and **EuroKids Preschool** (1 branch) are seeded without fabricated logos or branch locations. Upload the original client-supplied logos in **Admin Panel → Clients**.
+- **Testimonials** and **Selected Projects** start empty and stay hidden on the homepage until genuine entries are added and published via the Admin Panel.
+- **Course Fees** are left blank until verified figures are entered inside **Admin Panel → Courses**.
