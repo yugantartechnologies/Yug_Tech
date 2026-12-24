@@ -1,33 +1,103 @@
-import { DatabaseSync } from 'node:sqlite';
-import fs from 'node:fs';
-import path from 'node:path';
+import 'dotenv/config';
+import pg from 'pg';
 
-const defaultDbPath = path.resolve(process.cwd(), 'server', 'data', 'yugantar.db');
-const dbPath = process.env.DB_PATH ? path.resolve(process.env.DB_PATH) : defaultDbPath;
+const { Pool, types } = pg;
 
-fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+// Return TIMESTAMPTZ (1184) and TIMESTAMP (1114) as ISO strings to match existing API contracts
+types.setTypeParser(1184, (val) => (val ? new Date(val).toISOString() : val));
+types.setTypeParser(1114, (val) => (val ? new Date(`${val.replace(' ', 'T')}Z`).toISOString() : val));
 
-export const db = new DatabaseSync(dbPath);
-export const DB_FILE_PATH = dbPath;
+function buildDatabaseConfig() {
+  const rawUrl = process.env.DATABASE_URL?.trim();
+  if (!rawUrl) {
+    throw new Error(
+      'DATABASE_URL environment variable is required to connect to Neon PostgreSQL. Please configure DATABASE_URL in your environment or .env file.'
+    );
+  }
 
-// Enable WAL and foreign keys for reliable persistence and concurrency
-db.exec(`PRAGMA journal_mode = WAL;`);
-db.exec(`PRAGMA foreign_keys = ON;`);
+  let parsedUrl;
+  try {
+    parsedUrl = new URL(rawUrl);
+  } catch {
+    throw new Error('DATABASE_URL is not a valid PostgreSQL connection URL.');
+  }
 
-export function initSchema() {
-  db.exec(`
+  if (!['postgres:', 'postgresql:'].includes(parsedUrl.protocol)) {
+    throw new Error('DATABASE_URL must use the postgres:// or postgresql:// protocol.');
+  }
+
+  const isLocalHost = ['localhost', '127.0.0.1', '::1'].includes(parsedUrl.hostname);
+  const sslMode = (parsedUrl.searchParams.get('sslmode') || '').toLowerCase();
+  const useSsl = !isLocalHost || (sslMode !== '' && sslMode !== 'disable');
+
+  // Remove sslmode from connectionString so explicit ssl config controls TLS cleanly without pg-connection-string overriding it
+  if (parsedUrl.searchParams.has('sslmode')) {
+    parsedUrl.searchParams.delete('sslmode');
+  }
+
+  const safeTarget = `${parsedUrl.hostname}${parsedUrl.pathname || ''}`;
+
+  return {
+    connectionString: parsedUrl.toString(),
+    ssl: useSsl ? { rejectUnauthorized: true } : false,
+    max: 10,
+    idleTimeoutMillis: 30000,
+    connectionTimeoutMillis: 15000,
+    safeTarget,
+    useSsl,
+  };
+}
+
+const dbConfig = buildDatabaseConfig();
+
+export const DB_TARGET = dbConfig.safeTarget;
+export const DB_SSL_ENABLED = dbConfig.useSsl;
+
+export const pool = new Pool({
+  connectionString: dbConfig.connectionString,
+  ssl: dbConfig.ssl,
+  max: dbConfig.max,
+  idleTimeoutMillis: dbConfig.idleTimeoutMillis,
+  connectionTimeoutMillis: dbConfig.connectionTimeoutMillis,
+});
+
+pool.on('error', (err) => {
+  console.error('Unexpected PostgreSQL pool error:', err.message);
+});
+
+export async function query(text, params = []) {
+  return pool.query(text, params);
+}
+
+export async function verifyConnection() {
+  try {
+    const res = await pool.query('SELECT 1 AS ok');
+    if (res.rows[0]?.ok !== 1) {
+      throw new Error('Unexpected database health check response.');
+    }
+  } catch (err) {
+    throw new Error(`Failed to connect to PostgreSQL (${DB_TARGET}): ${err.message}`);
+  }
+}
+
+export async function closeDatabase() {
+  await pool.end();
+}
+
+export async function initSchema() {
+  await pool.query(`
     CREATE TABLE IF NOT EXISTS users (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id SERIAL PRIMARY KEY,
       name TEXT NOT NULL,
       email TEXT NOT NULL UNIQUE,
       password_hash TEXT NOT NULL,
       role TEXT NOT NULL DEFAULT 'editor' CHECK(role IN ('super_admin', 'editor')),
-      created_at TEXT NOT NULL DEFAULT (datetime('now')),
-      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
 
     CREATE TABLE IF NOT EXISTS inquiries (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id SERIAL PRIMARY KEY,
       type TEXT NOT NULL DEFAULT 'contact' CHECK(type IN ('contact', 'service', 'course', 'internship')),
       name TEXT NOT NULL,
       email TEXT NOT NULL,
@@ -46,12 +116,12 @@ export function initSchema() {
       internal_notes TEXT DEFAULT '',
       assigned_to TEXT DEFAULT '',
       source_page TEXT DEFAULT '',
-      created_at TEXT NOT NULL DEFAULT (datetime('now')),
-      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
 
     CREATE TABLE IF NOT EXISTS services (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id SERIAL PRIMARY KEY,
       slug TEXT NOT NULL UNIQUE,
       title TEXT NOT NULL,
       short_desc TEXT NOT NULL,
@@ -71,12 +141,12 @@ export function initSchema() {
       seo_title TEXT DEFAULT '',
       seo_description TEXT DEFAULT '',
       og_image TEXT DEFAULT '',
-      created_at TEXT NOT NULL DEFAULT (datetime('now')),
-      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
 
     CREATE TABLE IF NOT EXISTS courses (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id SERIAL PRIMARY KEY,
       slug TEXT NOT NULL UNIQUE,
       title TEXT NOT NULL,
       category TEXT DEFAULT 'Development',
@@ -96,12 +166,12 @@ export function initSchema() {
       is_published INTEGER NOT NULL DEFAULT 1,
       seo_title TEXT DEFAULT '',
       seo_description TEXT DEFAULT '',
-      created_at TEXT NOT NULL DEFAULT (datetime('now')),
-      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
 
     CREATE TABLE IF NOT EXISTS internship_domains (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id SERIAL PRIMARY KEY,
       slug TEXT NOT NULL UNIQUE,
       title TEXT NOT NULL,
       summary TEXT NOT NULL,
@@ -111,13 +181,13 @@ export function initSchema() {
       eligibility TEXT DEFAULT '',
       sort_order INTEGER NOT NULL DEFAULT 0,
       is_published INTEGER NOT NULL DEFAULT 1,
-      created_at TEXT NOT NULL DEFAULT (datetime('now')),
-      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
 
     CREATE TABLE IF NOT EXISTS internship_applications (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      inquiry_id INTEGER,
+      id SERIAL PRIMARY KEY,
+      inquiry_id INTEGER REFERENCES inquiries(id) ON DELETE SET NULL,
       full_name TEXT NOT NULL,
       phone TEXT NOT NULL,
       email TEXT NOT NULL,
@@ -128,13 +198,12 @@ export function initSchema() {
       status TEXT NOT NULL DEFAULT 'New' CHECK(status IN ('New', 'Contacted', 'Shortlisted', 'In Progress', 'Accepted', 'Rejected', 'Closed')),
       internal_notes TEXT DEFAULT '',
       assigned_to TEXT DEFAULT '',
-      created_at TEXT NOT NULL DEFAULT (datetime('now')),
-      updated_at TEXT NOT NULL DEFAULT (datetime('now')),
-      FOREIGN KEY (inquiry_id) REFERENCES inquiries(id) ON DELETE SET NULL
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
 
     CREATE TABLE IF NOT EXISTS clients (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id SERIAL PRIMARY KEY,
       name TEXT NOT NULL,
       subtitle TEXT DEFAULT '',
       category TEXT DEFAULT 'Education',
@@ -144,12 +213,12 @@ export function initSchema() {
       website_url TEXT DEFAULT '',
       sort_order INTEGER NOT NULL DEFAULT 0,
       is_published INTEGER NOT NULL DEFAULT 1,
-      created_at TEXT NOT NULL DEFAULT (datetime('now')),
-      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
 
     CREATE TABLE IF NOT EXISTS projects (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id SERIAL PRIMARY KEY,
       title TEXT NOT NULL,
       category TEXT NOT NULL DEFAULT 'Website Development',
       summary TEXT NOT NULL,
@@ -158,24 +227,24 @@ export function initSchema() {
       project_url TEXT DEFAULT '',
       sort_order INTEGER NOT NULL DEFAULT 0,
       is_published INTEGER NOT NULL DEFAULT 0,
-      created_at TEXT NOT NULL DEFAULT (datetime('now')),
-      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
 
     CREATE TABLE IF NOT EXISTS testimonials (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id SERIAL PRIMARY KEY,
       author_name TEXT NOT NULL,
       role TEXT DEFAULT '',
       company TEXT DEFAULT '',
       quote TEXT NOT NULL,
       sort_order INTEGER NOT NULL DEFAULT 0,
       is_published INTEGER NOT NULL DEFAULT 0,
-      created_at TEXT NOT NULL DEFAULT (datetime('now')),
-      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
 
     CREATE TABLE IF NOT EXISTS blogs (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id SERIAL PRIMARY KEY,
       slug TEXT NOT NULL UNIQUE,
       title TEXT NOT NULL,
       category TEXT DEFAULT 'Digital Strategy',
@@ -185,33 +254,33 @@ export function initSchema() {
       author_name TEXT DEFAULT 'Yugantar Editorial Team',
       read_time TEXT DEFAULT '5 min read',
       is_published INTEGER NOT NULL DEFAULT 1,
-      published_at TEXT NOT NULL DEFAULT (datetime('now')),
+      published_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       seo_title TEXT DEFAULT '',
       seo_description TEXT DEFAULT '',
       og_image TEXT DEFAULT '',
-      created_at TEXT NOT NULL DEFAULT (datetime('now')),
-      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
 
     CREATE TABLE IF NOT EXISTS faqs (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id SERIAL PRIMARY KEY,
       category TEXT NOT NULL DEFAULT 'General',
       question TEXT NOT NULL,
       answer TEXT NOT NULL,
       sort_order INTEGER NOT NULL DEFAULT 0,
       is_published INTEGER NOT NULL DEFAULT 1,
-      created_at TEXT NOT NULL DEFAULT (datetime('now')),
-      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
 
     CREATE TABLE IF NOT EXISTS site_settings (
       key TEXT PRIMARY KEY,
       value_json TEXT NOT NULL,
-      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
 
     CREATE TABLE IF NOT EXISTS seo_meta (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id SERIAL PRIMARY KEY,
       route_path TEXT NOT NULL UNIQUE,
       page_title TEXT NOT NULL,
       meta_description TEXT NOT NULL,
@@ -222,18 +291,18 @@ export function initSchema() {
       image_alt TEXT DEFAULT '',
       robots TEXT DEFAULT 'index, follow',
       schema_type TEXT DEFAULT 'WebPage',
-      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
 
     CREATE TABLE IF NOT EXISTS activity_logs (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id SERIAL PRIMARY KEY,
       user_id INTEGER,
       user_name TEXT DEFAULT 'System',
       action TEXT NOT NULL,
       entity_type TEXT NOT NULL,
       entity_id TEXT DEFAULT '',
       summary TEXT NOT NULL,
-      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
 
     CREATE INDEX IF NOT EXISTS idx_inquiries_status ON inquiries(status);
@@ -242,26 +311,19 @@ export function initSchema() {
     CREATE INDEX IF NOT EXISTS idx_services_slug ON services(slug);
     CREATE INDEX IF NOT EXISTS idx_courses_slug ON courses(slug);
     CREATE INDEX IF NOT EXISTS idx_blogs_slug ON blogs(slug);
-  `);
 
-  // Safe non-destructive migrations for existing SQLite databases
-  const seoCols = db.prepare(`PRAGMA table_info(seo_meta)`).all().map((c) => c.name);
-  if (!seoCols.includes('og_title')) {
-    db.exec(`ALTER TABLE seo_meta ADD COLUMN og_title TEXT DEFAULT '';`);
-  }
-  if (!seoCols.includes('og_description')) {
-    db.exec(`ALTER TABLE seo_meta ADD COLUMN og_description TEXT DEFAULT '';`);
-  }
-  if (!seoCols.includes('image_alt')) {
-    db.exec(`ALTER TABLE seo_meta ADD COLUMN image_alt TEXT DEFAULT '';`);
-  }
+    ALTER TABLE seo_meta ADD COLUMN IF NOT EXISTS og_title TEXT DEFAULT '';
+    ALTER TABLE seo_meta ADD COLUMN IF NOT EXISTS og_description TEXT DEFAULT '';
+    ALTER TABLE seo_meta ADD COLUMN IF NOT EXISTS image_alt TEXT DEFAULT '';
+  `);
 }
 
-export function logActivity({ userId = null, userName = 'System', action, entityType, entityId = '', summary }) {
+export async function logActivity({ userId = null, userName = 'System', action, entityType, entityId = '', summary }) {
   try {
-    db.prepare(
-      `INSERT INTO activity_logs (user_id, user_name, action, entity_type, entity_id, summary) VALUES (?, ?, ?, ?, ?, ?)`
-    ).run(userId, userName, action, entityType, String(entityId), summary);
+    await pool.query(
+      `INSERT INTO activity_logs (user_id, user_name, action, entity_type, entity_id, summary) VALUES ($1, $2, $3, $4, $5, $6)`,
+      [userId, userName, action, entityType, String(entityId), summary]
+    );
   } catch (err) {
     console.error('Failed to log activity:', err.message);
   }
