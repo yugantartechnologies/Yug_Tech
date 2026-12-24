@@ -12,7 +12,17 @@ export async function seedDatabase() {
   const adminCount = db.prepare('SELECT COUNT(*) as c FROM users').get().c;
   if (adminCount === 0) {
     const adminEmail = (process.env.ADMIN_EMAIL || 'admin@yugantartechnologies.com').toLowerCase().trim();
-    const adminPassword = process.env.ADMIN_PASSWORD || 'Yugantar@Admin2026';
+    const isProduction = process.env.NODE_ENV === 'production';
+    const configuredAdminPassword = process.env.ADMIN_PASSWORD;
+    if (isProduction && (!configuredAdminPassword || !configuredAdminPassword.trim())) {
+      throw new Error(
+        'ADMIN_PASSWORD environment variable must be explicitly configured in production when no admin users exist.'
+      );
+    }
+    const adminPassword =
+      configuredAdminPassword && configuredAdminPassword.trim()
+        ? configuredAdminPassword
+        : 'Yugantar@Admin2026';
     const adminName = process.env.ADMIN_NAME || 'Yugantar Administrator';
     const hash = await hashPassword(adminPassword);
     db.prepare('INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?)').run(
